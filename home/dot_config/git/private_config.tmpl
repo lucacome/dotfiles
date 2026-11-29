@@ -78,8 +78,10 @@
 [transfer]
 	fsckObjects = true
 
+{{- if eq .chezmoi.os "darwin" }}
 [url "git@github.com:"]
 	insteadOf = https://github.com/
+{{- end }}
 
 [alias]
 	fetch-all = "!git fetch --all --prune --prune-tags"
@@ -99,6 +101,8 @@
 	hyperlinks = true
 	hyperlinks-file-link-format = "vscode-insiders://file/{path}:{line}"
 
+{{- /* gh lives in /opt/homebrew on macOS; Linux pulls public repos anonymously. */ -}}
+{{- if eq .chezmoi.os "darwin" }}
 [credential "https://github.com"]
 	helper =
 	helper = !/opt/homebrew/bin/gh auth git-credential
@@ -106,6 +110,7 @@
 [credential "https://gist.github.com"]
 	helper =
 	helper = !/opt/homebrew/bin/gh auth git-credential
+{{- end }}
 
 [help]
 	autocorrect = prompt

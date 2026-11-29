@@ -78,8 +78,8 @@
     ]
 
 [git]
-    autoCommit = true
-    autoPush = true
+    autoCommit = {{ eq .chezmoi.os "darwin" }}
+    autoPush = {{ eq .chezmoi.os "darwin" }}
 
 [hooks.read-source-state.pre]
     command = ".local/share/chezmoi/.install-mise.sh"

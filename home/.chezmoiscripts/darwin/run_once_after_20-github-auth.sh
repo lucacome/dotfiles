@@ -37,6 +37,12 @@ if ! gh auth status >/dev/null 2>&1; then
 		--scopes admin:public_key
 fi
 
+# Load the key so ssh (and the check at the end) works without a prompt.
+# macOS keeps it in the keychain; everywhere else the agent holds it.
+ssh-add --apple-use-keychain "$key" 2>/dev/null ||
+	ssh-add "$key" 2>/dev/null ||
+	true
+
 blob=$(awk '{print $2}' "$key.pub")
 if ! gh api --paginate user/keys --jq '.[].key' 2>/dev/null |
 	awk '{print $2}' | grep -qxF "$blob"; then
@@ -51,5 +57,5 @@ fi
 if ssh -T git@github.com 2>&1 | grep -q 'successfully authenticated'; then
 	echo "github-auth: ok" >&2
 else
-	echo "github-auth: ssh to github.com still failing; check ~/.ssh/config" >&2
+	echo "github-auth: ssh to github.com failing; run: ssh-add ~/.ssh/id_ed25519_github, then check ~/.ssh/config" >&2
 fi

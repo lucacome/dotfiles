@@ -94,6 +94,7 @@ export FZF_CTRL_T_OPTS="--preview '{{ if lookPath "bat" }}bat{{ else }}batcat{{ 
 [ -f ~/.fzf.zsh ] && source ~/.fzf.zsh
 
 if command -v wt >/dev/null 2>&1; then eval "$(command wt config shell init zsh)"; fi
+{{- if eq .chezmoi.os "darwin" }}
 
 # SSH certificate login + connect: refresh the short-lived cert, then run ssh.
 # The email is resolved from Bitwarden Secrets Manager at apply time, so this
@@ -124,6 +125,7 @@ sshl() {
   fi
   ssh "$@"
 }
+{{- end }}
 
 # Function to change directory to GitHub projects
 cdg() {
