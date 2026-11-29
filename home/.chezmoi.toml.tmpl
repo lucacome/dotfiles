@@ -5,7 +5,7 @@
 {{- $ephemeral := false -}}{{/* true if this machine is ephemeral, e.g. a cloud or VM instance */}}
 {{- $headless := false -}}{{/* true if this machine does not have a screen and keyboard */}}
 {{- $personal := false -}}{{/* true if this machine should have personal secrets */}}
-{{- "" -}}
+{{- $accessToken := promptStringOnce . "accessToken" "Enter BWS accessToken:" -}}
 
 {{- $osID := .chezmoi.os -}}
 {{- if (and (eq .chezmoi.os "linux") (hasKey .chezmoi.osRelease "id")) -}}
@@ -45,6 +45,7 @@
     headless = {{ $headless }}
     personal = {{ $personal }}
     osid = {{ $osID | quote }}
+    accessToken = {{ $accessToken | quote }}
 	zshPlugins = [
 		"git",
 		"git-extras",

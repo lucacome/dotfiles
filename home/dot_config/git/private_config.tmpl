@@ -1,5 +1,5 @@
 {{- /* Real email lives in Bitwarden Secrets Manager, never in the repo. */ -}}
-{{- $email := (bitwardenSecrets "8a498b41-0fcd-42c1-86ef-b3f70008f849").value | trim -}}
+{{- $email := (bitwardenSecrets "8a498b41-0fcd-42c1-86ef-b3f70008f849" .accessToken).value | trim -}}
 [user]
 	name = Luca Comellini
 	email = {{ $email | quote }}
