@@ -1,0 +1,17 @@
+# Managed by chezmoi. Host-specific overrides belong in this file, not in
+# ~/.ssh/config directly.
+
+Host *
+	AddKeysToAgent yes
+{{- if eq .chezmoi.os "darwin" }}
+	UseKeychain yes
+{{- end }}
+
+# Dedicated key for GitHub, created and registered by
+# .chezmoiscripts/run_once_after_20-github-auth.sh. Keeps the default
+# ~/.ssh/id_ed25519 free for other hosts.
+Host github.com
+	HostName github.com
+	User git
+	IdentityFile ~/.ssh/id_ed25519_github
+	IdentitiesOnly yes
