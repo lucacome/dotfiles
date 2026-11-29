@@ -1,0 +1,127 @@
+{{- /* Real email lives in Bitwarden Secrets Manager, never in the repo. */ -}}
+{{- $email := (bitwardenSecrets "8a498b41-0fcd-42c1-86ef-b3f70008f849").value | trim -}}
+[user]
+	name = Luca Comellini
+	email = {{ $email | quote }}
+	signingkey = 4850B36E838507C6
+
+[init]
+	defaultBranch = main
+
+[core]
+	editor = nvim
+	pager = delta
+	fsmonitor = true
+
+[feature]
+	manyFiles = true
+
+[column]
+	ui = auto
+
+[branch]
+	sort = -committerdate
+
+[checkout]
+	defaultRemote = origin
+
+[status]
+	showUntrackedFiles = all
+
+[commit]
+	gpgsign = true
+	verbose = true
+
+[tag]
+	gpgSign = true
+	sort = version:refname
+
+[push]
+	gpgSign = if-asked
+	autoSetupRemote = true
+	useForceIfIncludes = true
+	followTags = true
+
+[pull]
+	rebase = true
+
+[fetch]
+	prune = true
+	pruneTags = true
+
+[rebase]
+	autoSquash = true
+	updateRefs = true
+	autoStash = true
+
+[merge]
+	conflictStyle = zdiff3
+	autoStash = true
+
+[rerere]
+	enabled = true
+	autoUpdate = true
+
+[diff]
+	algorithm = histogram
+	colorMoved = default
+	colorMovedWS = allow-indentation-change
+	mnemonicPrefix = true
+	interHunkContext = 10
+
+[interactive]
+	diffFilter = delta --color-only
+
+[gpg]
+	program = gpg
+
+[transfer]
+	fsckObjects = true
+
+[url "git@github.com:"]
+	insteadOf = https://github.com/
+
+[alias]
+	fetch-all = "!git fetch --all --prune --prune-tags"
+	update-all = "!f() { git fetch --all --prune --prune-tags; git branch --omit-empty --format='%(if:equals=gone)%(upstream:track,nobracket)%(then)%(refname:short)%(end)' | xargs -r git branch -D; git merge --ff-only '@{u}'; }; f"
+	cis = commit --signoff
+	new = "!f() { git ls-files -z --others --exclude-standard | xargs -0 -r -n1 git -c diff.mnemonicPrefix=false --no-pager diff --no-index -- /dev/null | \"$(git var GIT_PAGER)\"; }; f"
+
+[maintenance]
+	repo = ~/.local/share/chezmoi
+
+[delta]
+	navigate = true
+	side-by-side = true
+	line-numbers = true
+	decorations = true
+	true-color = auto
+	hyperlinks = true
+	hyperlinks-file-link-format = "vscode-insiders://file/{path}:{line}"
+
+[credential "https://github.com"]
+	helper =
+	helper = !/opt/homebrew/bin/gh auth git-credential
+
+[credential "https://gist.github.com"]
+	helper =
+	helper = !/opt/homebrew/bin/gh auth git-credential
+
+[help]
+	autocorrect = prompt
+
+[hook "hk-commit-msg"]
+	command = test \"${HK:-1}\" = \"0\" || ~/.local/share/mise/installs/hk/latest/hk run commit-msg --from-hook
+	event = commit-msg
+
+[hook "hk-pre-commit"]
+	command = test \"${HK:-1}\" = \"0\" || ~/.local/share/mise/installs/hk/latest/hk run pre-commit --from-hook --staged
+	event = pre-commit
+
+[hook "hk-pre-push"]
+	command = test \"${HK:-1}\" = \"0\" || ~/.local/share/mise/installs/hk/latest/hk run pre-push --from-hook
+	event = pre-push
+
+[hook "hk-prepare-commit-msg"]
+	command = test \"${HK:-1}\" = \"0\" || ~/.local/share/mise/installs/hk/latest/hk run prepare-commit-msg --from-hook
+	event = prepare-commit-msg

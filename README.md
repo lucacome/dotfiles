@@ -8,11 +8,44 @@ Personal dotfiles managed with [chezmoi](https://www.chezmoi.io/), targeting mac
 sh -c "$(curl -fsLS get.chezmoi.io)" -- init --apply lucacome
 ```
 
-Or, if chezmoi is already installed:
+The first apply prompts once for the Bitwarden Secrets Manager access token and
+stores it in `~/.config/chezmoi/chezmoi.toml` as `[data].accessToken`.
+
+On a machine that has never applied this repo, run it twice: the first run
+installs mise tools, the second one fills in everything that depends on them.
+
+## Secrets
+
+Anything that should not be public (git email, CA URL) lives in Bitwarden
+Secrets Manager. The access token is prompted once by `promptStringOnce` and
+kept in `~/.config/chezmoi/chezmoi.toml`, machine-local and never in the repo.
+`chezmoi data` prints it, so do not share that output.
+
+Templates read a secret by its UUID:
+
+```gotemplate
+email = {{ (bitwardenSecrets "<secret-uuid>" .accessToken).value | trim | quote }}
+```
+
+List keys and IDs with:
 
 ```sh
-chezmoi init --apply lucacome
+BWS_ACCESS_TOKEN="$(chezmoi execute-template '{{ .accessToken }}')" \
+  bws secret list -o json | jq -r '.[] | "\(.key)\t\(.id)"'
 ```
+
+Nothing non-public goes into the repo itself: no secret values, no tokens.
+`ca_url` is a secret only because it embeds a private hostname.
+
+Templates fetch a secret by key at apply time:
+
+```gotemplate
+email = {{ output "bws" "run" "--" "printenv" "gmail" | trim | quote }}
+export GITHUB_TOKEN={{ output "bws" "run" "--" "printenv" "github_token" | trim | quote }}
+```
+
+Keys are listed with `bws secret list -o table`. Nothing non-public goes into
+`.chezmoi.toml.tmpl` or `[data]`: `chezmoi data` prints it.
 
 ## Contents
 

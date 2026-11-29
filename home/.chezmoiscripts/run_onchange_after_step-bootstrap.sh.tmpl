@@ -1,0 +1,14 @@
+#!/bin/bash
+
+set -eufo pipefail
+
+# The CA URL lives in Bitwarden Secrets Manager and never enters the repo.
+CA_URL="{{ (bitwardenSecrets "2a473799-7775-43a4-9107-b511001e3733").value | trim }}"
+# Root CA fingerprint: public, safe to commit. Replace with `step certificate
+# fingerprint /etc/step-ca/certs/root_ca.crt` from the CA host.
+CA_FP="17777a7e865eb4225be5d2e8ca9913c91b0474e84351f4c5d92b20ee09f86ab9"
+
+command -v step >/dev/null || exit 0
+
+step ca bootstrap --ca-url "$CA_URL" --fingerprint "$CA_FP" --install --force ||
+	echo "step-ca unreachable; re-run 'chezmoi apply' on the LAN/VPN"

@@ -4,7 +4,7 @@
 # Filter mode interactive search starts in: global, host, session, session-preload, directory, workspace.
 # ctrl-r still cycles through the rest.
 # default: "global"
-filter_mode = "session-preload"
+filter_mode = "host"
 
 # Use ctrl+0..9 instead of alt+0..9 for the numeric UI shortcuts (handy on macOS).
 # default: false
