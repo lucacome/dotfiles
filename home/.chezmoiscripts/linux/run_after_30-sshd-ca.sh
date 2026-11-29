@@ -61,7 +61,7 @@ if [ -d "$auth_dir" ] || $SUDO install -d -m 0755 "$auth_dir"; then
 			warn "could not write $auth_dir/$u"
 		fi
 	done <<EOF
-$(awk -F: '$3 >= 1000 && $7 !~ /(nologin|false)$/ { print $1 }' /etc/passwd)
+$(awk -F: '($3 == 0 || $3 >= 1000) && $7 !~ /(nologin|false)$/ { print $1 }' /etc/passwd)
 EOF
 else
 	warn "could not create $auth_dir"
