@@ -95,6 +95,36 @@ export FZF_CTRL_T_OPTS="--preview '{{ if lookPath "bat" }}bat{{ else }}batcat{{ 
 
 if command -v wt >/dev/null 2>&1; then eval "$(command wt config shell init zsh)"; fi
 
+# SSH certificate login + connect: refresh the short-lived cert, then run ssh.
+# The email is resolved from Bitwarden Secrets Manager at apply time, so this
+# file holds it in plaintext — it is an address, not a credential. Set
+# SSH_PRINCIPAL to override the remote account name.
+_ssh_cert_email={{ (bitwardenSecrets "53f6906c-6bef-4633-9a5e-b5110033e5b8" .accessToken).value | trim | quote }}
+_ssh_cert_provisioner=pocketid
+
+# True when a non-expired SSH certificate is loaded in the agent. SSH certs
+# cannot renew themselves: the only way to get a fresh one is another login.
+_cert_valid() {
+  local line end exp
+  line=$(ssh-add -L 2>/dev/null | grep -i -- '-cert-v01' | head -1)
+  [[ -n $line ]] || return 1
+  end=$(print -r -- "$line" | ssh-keygen -L -f /dev/stdin 2>/dev/null | sed -n 's/.*to //p')
+  [[ -n $end ]] || return 1
+  exp=$(date -j -f %Y-%m-%dT%H:%M:%S "$end" +%s 2>/dev/null || date -d "$end" +%s 2>/dev/null)
+  [[ -n $exp ]] || return 1
+  (( exp > $(date +%s) + 300 ))
+}
+
+sshl() {
+  if command -v step >/dev/null 2>&1 && ! _cert_valid; then
+    step ssh login "$_ssh_cert_email" \
+      --provisioner "$_ssh_cert_provisioner" \
+      --principal "${SSH_PRINCIPAL:-$(whoami)}" >/dev/null 2>&1 ||
+      print -u2 "sshl: cert refresh failed, trying with the existing cert"
+  fi
+  ssh "$@"
+}
+
 # Function to change directory to GitHub projects
 cdg() {
     cd ~/src/github.com/$1

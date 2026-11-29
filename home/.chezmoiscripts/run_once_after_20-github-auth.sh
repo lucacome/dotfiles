@@ -33,14 +33,19 @@ fi
 if ! gh auth status >/dev/null 2>&1; then
 	echo "github-auth: logging in to GitHub" >&2
 	# --skip-ssh-key: never let gh upload a default key; this script does that.
-	gh auth login --hostname github.com --git-protocol ssh --skip-ssh-key
+	gh auth login --hostname github.com --git-protocol ssh --skip-ssh-key \
+		--scopes admin:public_key
 fi
 
 blob=$(awk '{print $2}' "$key.pub")
 if ! gh api --paginate user/keys --jq '.[].key' 2>/dev/null |
 	awk '{print $2}' | grep -qxF "$blob"; then
-	gh ssh-key add "$key.pub" --title "$title (github.com)"
-	echo "github-auth: registered $key as \"$title (github.com)\"" >&2
+	if gh ssh-key add "$key.pub" --title "$title (github.com)"; then
+		echo "github-auth: registered $key as \"$title (github.com)\"" >&2
+	else
+		echo "github-auth: could not add the key; run: gh auth refresh -h github.com -s admin:public_key" >&2
+		exit 0
+	fi
 fi
 
 if ssh -T git@github.com 2>&1 | grep -q 'successfully authenticated'; then
