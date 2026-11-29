@@ -1,12 +1,6 @@
 # Managed by chezmoi. Host-specific overrides belong in this file, not in
 # ~/.ssh/config directly.
 
-Host *
-	AddKeysToAgent yes
-{{- if eq .chezmoi.os "darwin" }}
-	UseKeychain yes
-{{- end }}
-
 # Dedicated key for GitHub, created and registered by
 # .chezmoiscripts/run_once_after_20-github-auth.sh. Keeps the default
 # ~/.ssh/id_ed25519 free for other hosts.
@@ -15,3 +9,20 @@ Host github.com
 	User git
 	IdentityFile ~/.ssh/id_ed25519_github
 	IdentitiesOnly yes
+
+# Homelab hosts. No HostName on purpose: the alias resolves through DNS or
+# Tailscale MagicDNS, so the same block works on the LAN and over the tailnet.
+# Add or remove names here; the user can be overridden per host.
+{{ range $h := list "pve" "rpi" }}
+Host {{ $h }}
+	User root
+{{ end }}
+
+# Defaults for everything not matched above. Keep this block last: ssh uses the
+# first value it finds for each option, so a wildcard at the top would shadow
+# the per-host settings.
+Host *
+	AddKeysToAgent yes
+{{- if eq .chezmoi.os "darwin" }}
+	UseKeychain yes
+{{- end }}
