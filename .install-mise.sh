@@ -1,8 +1,11 @@
 #!/bin/sh
 
-# exit immediately if mise is already in $PATH
-type mise >/dev/null 2>&1 && exit
+set -eu
 
+# mise is needed before the source state is read. bws is needed by the secret
+# templates, so install it here and put it on PATH for this chezmoi process:
+# the hook runs in a child shell, so installing only a mise shim is not enough.
+if ! type mise >/dev/null 2>&1; then
 case "$(uname -s)" in
 Darwin)
     brew install mise
@@ -16,7 +19,21 @@ Linux)
     apt-get install -y mise
     ;;
 *)
-    echo "unsupported OS"
+    echo "unsupported OS" >&2
     exit 1
     ;;
 esac
+fi
+
+if ! command -v bws >/dev/null 2>&1 || ! bws --version >/dev/null 2>&1; then
+    mise use -g bitwarden-secrets-manager@latest
+    bws_path=$(mise which bws)
+    case "$(uname -s)" in
+    Darwin)
+        ln -sf "$bws_path" "$(brew --prefix)/bin/bws"
+        ;;
+    Linux)
+        ln -sf "$bws_path" /usr/local/bin/bws
+        ;;
+    esac
+fi

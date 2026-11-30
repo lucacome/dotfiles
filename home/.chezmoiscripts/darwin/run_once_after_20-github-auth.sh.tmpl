@@ -1,4 +1,8 @@
 #!/bin/bash
+{{ if not .personal }}
+	echo "github-auth: personal=false, skipping" >&2
+	exit 0
+{{ end }}
 # One-shot GitHub setup for this machine: create a dedicated GitHub SSH key,
 # log in with gh if needed, and register that key with the account.
 #

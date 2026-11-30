@@ -11,8 +11,8 @@ sh -c "$(curl -fsLS get.chezmoi.io)" -- init --apply lucacome
 The first apply prompts once for the Bitwarden Secrets Manager access token and
 stores it in `~/.config/chezmoi/chezmoi.toml` as `[data].accessToken`.
 
-On a machine that has never applied this repo, run it twice: the first run
-installs mise tools, the second one fills in everything that depends on them.
+The pre-source hook installs mise and the `bws` CLI before templates are
+rendered; the remaining mise tools are installed at the end of the same apply.
 
 ## Secrets
 

@@ -115,18 +115,20 @@
 [help]
 	autocorrect = prompt
 
+{{- if eq .chezmoi.os "darwin" }}
 [hook "hk-commit-msg"]
-	command = test \"${HK:-1}\" = \"0\" || ~/.local/share/mise/installs/hk/latest/hk run commit-msg --from-hook
+	command = test \"${HK:-1}\" = \"0\" || hk run commit-msg --from-hook
 	event = commit-msg
 
 [hook "hk-pre-commit"]
-	command = test \"${HK:-1}\" = \"0\" || ~/.local/share/mise/installs/hk/latest/hk run pre-commit --from-hook --staged
+	command = test \"${HK:-1}\" = \"0\" || hk run pre-commit --from-hook --staged
 	event = pre-commit
 
 [hook "hk-pre-push"]
-	command = test \"${HK:-1}\" = \"0\" || ~/.local/share/mise/installs/hk/latest/hk run pre-push --from-hook
+	command = test \"${HK:-1}\" = \"0\" || hk run pre-push --from-hook
 	event = pre-push
 
 [hook "hk-prepare-commit-msg"]
-	command = test \"${HK:-1}\" = \"0\" || ~/.local/share/mise/installs/hk/latest/hk run prepare-commit-msg --from-hook
+	command = test \"${HK:-1}\" = \"0\" || hk run prepare-commit-msg --from-hook
 	event = prepare-commit-msg
+{{- end }}

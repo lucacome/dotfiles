@@ -13,15 +13,11 @@
      "units"
      "zsh" -}}
 
-{{ $sudo := "sudo " -}}
-{{ if eq .chezmoi.username "root" -}}
-{{   $sudo = "" -}}
-{{ end -}}
-
 #!/bin/bash
 
 set -eufo pipefail
 
-{{ $sudo }}apt-get update
-{{ $sudo }}apt-get install -y {{ $packages | join " " }}
+# These hosts are root-only for now.
+apt-get update
+apt-get install -y {{ $packages | join " " }}
 {{ end -}}
