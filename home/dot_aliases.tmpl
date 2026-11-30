@@ -18,10 +18,10 @@
 {{- end -}}
 alias update='{{ $update }}'
 
-{{- if eq .chezmoi.hostname "pve" -}}
+{{- if eq .chezmoi.hostname "pve" }}
 alias update-apps='var_unattended=yes var_skip_confirm=yes var_backup=no var_container=all_running var_continue_on_error=yes bash -c "$(curl -fsSL https://raw.githubusercontent.com/community-scripts/ProxmoxVE/main/tools/pve/update-apps.sh)"'
 alias update-lxcs='bash -c "$(curl -fsSL https://raw.githubusercontent.com/community-scripts/ProxmoxVE/main/tools/pve/update-lxcs.sh)"'
-{{- end -}}
+{{- end }}
 
 {{- if lookPath "bat" }}
 alias cat=bat

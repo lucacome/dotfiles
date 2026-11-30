@@ -8,7 +8,11 @@ CA_URL="{{ (bitwardenSecrets "2a473799-7775-43a4-9107-b511001e3733" .accessToken
 # fingerprint /etc/step-ca/certs/root_ca.crt` from the CA host.
 CA_FP="17777a7e865eb4225be5d2e8ca9913c91b0474e84351f4c5d92b20ee09f86ab9"
 
-command -v step >/dev/null || exit 0
+if ! command -v step >/dev/null 2>&1; then
+	echo "step not installed; retrying on next apply" >&2
+	exit 1
+fi
 
-step ca bootstrap --ca-url "$CA_URL" --fingerprint "$CA_FP" --install --force ||
-	echo "step-ca unreachable; re-run 'chezmoi apply' on the LAN/VPN"
+if ! step ca bootstrap --ca-url "$CA_URL" --fingerprint "$CA_FP" --install --force; then
+	echo "step-ca unreachable; run 'chezmoi state delete-bucket --bucket=scriptState' then apply on the LAN/VPN" >&2
+fi

@@ -1,9 +1,5 @@
 # PATH lives in ~/.zshenv so non-interactive shells (ssh, cron, scripts) get it too.
 
-{{- if not .ephemeral }}
-if command -v atuin >/dev/null; then eval "$(atuin pty-proxy init zsh)"; fi
-{{- end }}
-
 # Path to your oh-my-zsh installation.
 export ZSH="$HOME/.oh-my-zsh"
 
@@ -91,7 +87,6 @@ export FZF_DEFAULT_OPTS='--height 60% --layout=reverse --border'
 {{- if or (lookPath "bat") (lookPath "batcat") }}
 export FZF_CTRL_T_OPTS="--preview '{{ if lookPath "bat" }}bat{{ else }}batcat{{ end }} --style=numbers --color=always {}'"
 {{- end }}
-[ -f ~/.fzf.zsh ] && source ~/.fzf.zsh
 
 if command -v wt >/dev/null 2>&1; then eval "$(command wt config shell init zsh)"; fi
 {{- if eq .chezmoi.os "darwin" }}

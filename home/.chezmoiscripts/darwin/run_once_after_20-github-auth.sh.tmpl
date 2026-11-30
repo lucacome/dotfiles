@@ -16,11 +16,11 @@
 set -eufo pipefail
 
 if ! command -v gh >/dev/null 2>&1; then
-	echo "github-auth: gh not installed yet; re-run 'chezmoi apply'" >&2
-	exit 0
+	echo "github-auth: gh not installed; retrying on next apply" >&2
+	exit 1
 fi
 if [ ! -t 0 ]; then
-	echo "github-auth: no terminal, skipping" >&2
+	echo "github-auth: no terminal; run 'chezmoi state delete-bucket --bucket=scriptState && chezmoi apply' from a terminal" >&2
 	exit 0
 fi
 
@@ -30,7 +30,6 @@ key="$HOME/.ssh/id_ed25519_github"
 
 if [ ! -f "$key.pub" ]; then
 	echo "github-auth: generating $key" >&2
-	mkdir -p "$HOME/.ssh" && chmod 700 "$HOME/.ssh"
 	ssh-keygen -t ed25519 -C "github.com:$short" -f "$key"
 fi
 
@@ -53,8 +52,8 @@ if ! gh api --paginate user/keys --jq '.[].key' 2>/dev/null |
 	if gh ssh-key add "$key.pub" --title "$title (github.com)"; then
 		echo "github-auth: registered $key as \"$title (github.com)\"" >&2
 	else
-		echo "github-auth: could not add the key; run: gh auth refresh -h github.com -s admin:public_key" >&2
-		exit 0
+		echo "github-auth: could not add the key; run 'gh auth refresh -h github.com -s admin:public_key', then apply again" >&2
+		exit 1
 	fi
 fi
 

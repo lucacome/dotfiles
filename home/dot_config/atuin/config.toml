@@ -48,14 +48,6 @@ common_subcommands = [
 # default: []
 ignored_commands = ["cd", "ls"]
 
-[tmux]
-# Open interactive search in a tmux popup. Needs tmux >= 3.2 and zsh/bash/fish.
-# default: false
-enabled = true
-
-# Popup size: percentage or absolute columns/rows.
-# defaults: width = "80%", height = "60%"
-
 [daemon]
 # Run Atuin's background daemon: needed for daemon-fuzzy, threads and output capture.
 # default: false
@@ -67,14 +59,6 @@ autostart = true
 
 [threads]
 # Capture AI agent sessions (Claude Code, Codex, opencode, ...) as searchable, resumable threads.
-# default: false
-enabled = true
-
-# Also capture tool-call arguments and results, with secrets redacted.
-# default: true
-
-[pty_proxy]
-# Re-exec the shell inside `atuin pty-proxy`; required for output capture.
 # default: false
 enabled = true
 
