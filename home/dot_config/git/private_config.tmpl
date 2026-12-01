@@ -7,7 +7,7 @@
 [user]
 	name = Luca Comellini
 	email = {{ $email | quote }}
-	signingkey = 4850B36E838507C6
+	signingkey = ~/.ssh/id_ed25519_github_signing.pub
 
 [init]
 	defaultBranch = main
@@ -77,7 +77,7 @@
 	diffFilter = delta --color-only
 
 [gpg]
-	program = gpg
+	format = ssh
 
 [transfer]
 	fsckObjects = true
