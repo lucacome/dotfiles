@@ -1,5 +1,5 @@
 {
-  "$schema": "https://raw.githubusercontent.com/Seb-GRAF/StableBar/v0.20.0/stablebar.schema.json",
+  "$schema": "https://raw.githubusercontent.com/Seb-GRAF/StableBar/v0.21.0-beta.20261130115048.1785/stablebar.schema.json",
   "theme": {
     "id": "clear"
   },
@@ -23,7 +23,28 @@
     {
       "id": "quick-toggles",
       "type": "quickToggles",
-      "position": "right"
+      "position": "right",
+      "tiles": [
+        "wifi",
+        "bluetooth",
+        "network",
+        "keepAwake",
+        "brightness",
+        "darkMode",
+        "nightShift",
+        "trueTone",
+        "mirror",
+        "desktopIcons",
+        "dockAutohide",
+        "microphone",
+        "lockScreen",
+        "screenshot",
+        "colorPicker",
+        "cameraMirror",
+        "emptyTrash",
+        "ejectDisks",
+        "sleepDisplay"
+      ]
     },
     {
       "id": "workspaces",
