@@ -1,10 +1,12 @@
 {
-  "$schema": "https://raw.githubusercontent.com/Seb-GRAF/StableBar/v0.20.0/stablebar.schema.json",
+  "$schema": "https://raw.githubusercontent.com/Seb-GRAF/StableBar/v0.21.0-beta.20261130115048.1785/stablebar.schema.json",
   "theme": {
     "id": "clear"
   },
   "bar": {
-    "offset": 0
+    "offset": 0,
+    "menuBarRevealDelay": 500,
+    "keepNotificationsClear": true
   },
   "widgets": [
     {
@@ -19,11 +21,6 @@
       "details": true
     },
     {
-      "id": "menu-bar-items",
-      "type": "menuBarItems",
-      "position": "right"
-    },
-    {
       "id": "quick-toggles",
       "type": "quickToggles",
       "position": "right"
@@ -31,7 +28,13 @@
     {
       "id": "workspaces",
       "position": "left",
-      "type": "workspaces"
+      "type": "workspaces",
+      "workspace": {
+        "windows": true,
+        "focusedWindowStyle": {},
+        "magnification": null,
+        "titleLength": 0
+      }
     },
     {
       "id": "app-menu",
@@ -45,44 +48,16 @@
       "layout": {
         "children": [
           {
-            "children": [
-              {
-                "source": "icon",
-                "style": {
-                  "iconSize": 8.5
-                },
-                "type": "symbol"
-              }
-            ],
-            "lineWidth": 2,
-            "role": "meter",
-            "source": "cpu",
-            "style": {
-              "iconSize": 18
-            },
-            "type": "ring"
+            "source": "icon",
+            "type": "symbol"
           },
           {
             "field": "text",
             "type": "field"
           },
           {
-            "children": [
-              {
-                "name": "memorychip",
-                "style": {
-                  "iconSize": 8.5
-                },
-                "type": "symbol"
-              }
-            ],
-            "lineWidth": 2,
-            "role": "meter",
-            "source": "memory",
-            "style": {
-              "iconSize": 18
-            },
-            "type": "ring"
+            "type": "symbol",
+            "name": "memorychip"
           },
           {
             "children": [
@@ -107,10 +82,28 @@
       "type": "system"
     },
     {
+      "details": true,
+      "id": "battery",
+      "layout": {
+        "children": [
+          {
+            "type": "battery"
+          },
+          {
+            "field": "text",
+            "type": "field"
+          }
+        ],
+        "type": "row"
+      },
+      "position": "right",
+      "type": "battery"
+    },
+    {
       "id": "clock",
       "type": "clock",
       "position": "right",
-      "format": "EEE MMM d  h:mm a",
+      "format": "EEE MMM d  h:mm:ss a",
       "details": true,
       "layout": {
         "children": [
@@ -127,6 +120,17 @@
         ],
         "type": "row"
       }
+    },
+    {
+      "details": true,
+      "id": "widget-7b1aee0d",
+      "position": "right",
+      "type": "network"
+    },
+    {
+      "id": "widget-408596d2",
+      "position": "right",
+      "type": "privacy"
     }
   ],
   "packages": [
@@ -138,21 +142,33 @@
         "units": "metric"
       },
       "version": "1.0.3"
+    },
+    {
+      "enabled": true,
+      "id": "tailscale",
+      "settings": {},
+      "version": "1.1.0"
     }
   ],
   "widgetOrder": [
     "apple",
     "workspaces",
     "app-menu",
+    "tailscale",
+    "widget-7b1aee0d",
     "weather",
     "system-monitor",
+    "battery",
     "sound",
     "clock",
-    "menu-bar-items",
     "quick-toggles"
   ],
   "widgetOverrides": {
     "weather": {
+      "position": "right"
+    },
+    "tailscale": {
+      "enabled": true,
       "position": "right"
     }
   },
@@ -165,6 +181,16 @@
               "appIcons": "color"
             }
           }
+        },
+        "bar": {
+          "glass": {
+            "enabled": true
+          }
+        },
+        "workspaceDefaults": {
+          "appStyle": {
+            "fontSize": 98
+          }
         }
       },
       "name": "Clear edits",
@@ -172,5 +198,37 @@
         "theme": "clear"
       }
     }
-  ]
+  ],
+  "screens": {
+    "laptop": {
+      "layout": {
+        "center": [],
+        "left": [
+          "apple",
+          "workspaces",
+          "app-menu"
+        ],
+        "notchLeft": [
+          "widget-408596d2"
+        ],
+        "notchRight": [],
+        "right": [
+          "weather",
+          "system-monitor",
+          "battery",
+          "tailscale",
+          "widget-7b1aee0d",
+          "sound",
+          "clock",
+          "quick-toggles"
+        ]
+      }
+    }
+  },
+  "providers": {
+    "network": {
+      "type": "network",
+      "units": "bytes"
+    }
+  }
 }
