@@ -129,7 +129,7 @@
     },
     {
       "id": "widget-408596d2",
-      "position": "right",
+      "position": "notchLeft",
       "type": "privacy"
     }
   ],
@@ -154,11 +154,11 @@
     "apple",
     "workspaces",
     "app-menu",
-    "tailscale",
-    "widget-7b1aee0d",
     "weather",
     "system-monitor",
     "battery",
+    "tailscale",
+    "widget-7b1aee0d",
     "sound",
     "clock",
     "quick-toggles"
@@ -199,32 +199,6 @@
       }
     }
   ],
-  "screens": {
-    "laptop": {
-      "layout": {
-        "center": [],
-        "left": [
-          "apple",
-          "workspaces",
-          "app-menu"
-        ],
-        "notchLeft": [
-          "widget-408596d2"
-        ],
-        "notchRight": [],
-        "right": [
-          "weather",
-          "system-monitor",
-          "battery",
-          "tailscale",
-          "widget-7b1aee0d",
-          "sound",
-          "clock",
-          "quick-toggles"
-        ]
-      }
-    }
-  },
   "providers": {
     "network": {
       "type": "network",
