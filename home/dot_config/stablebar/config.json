@@ -105,6 +105,7 @@
     {
       "details": true,
       "id": "battery",
+      "display": "builtIn",
       "layout": {
         "children": [
           {
@@ -215,6 +216,24 @@
       }
     }
   ],
+  "screens": {
+    "laptop": {
+      "workspaceDefaults": {
+        "appStyle": {
+          "width": 16,
+          "height": 16
+        }
+      }
+    },
+    "monitor": {
+      "workspaceDefaults": {
+        "appStyle": {
+          "width": 30,
+          "height": 30
+        }
+      }
+    }
+  },
   "providers": {
     "network": {
       "type": "network",
