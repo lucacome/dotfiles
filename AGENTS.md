@@ -1,0 +1,121 @@
+# AGENTS.md
+
+Guidance for coding agents working in this chezmoi repository
+(`~/.local/share/chezmoi`, GitHub `lucacome/dotfiles`).
+
+## Know the layout first
+
+- `.chezmoiroot` contains `home`, so **`home/` is the source state**. Files at
+  the repo root (`README.md`, `AGENTS.md`, `.editorconfig`,
+  `.install-mise.sh`) are never applied to `$HOME`.
+- Files under `home/` map to `$HOME` through chezmoi's naming rules:
+  `dot_` → `.`, `private_` → mode 0600, `executable_` → mode 0755,
+  `empty_` → empty file, `.tmpl` → rendered as a Go template. Do not strip or
+  invent these prefixes.
+- Machine- and OS-specific behaviour lives in templates
+  (`home/.chezmoi*.tmpl`, scripts) and in `home/.chezmoiignore.tmpl`. Check
+  both before adding a file: an ignored path silently never deploys on that
+  host.
+- `[data]` available to templates is defined in `home/.chezmoi.toml.tmpl`:
+  `docker`, `ephemeral`, `headless`, `personal`, `osid`, `accessToken`,
+  `zshPlugins`. Use `eq .chezmoi.os "darwin"` / `eq .osid "linux-debian"`
+  rather than hand-rolling OS checks.
+
+## Edit source state, never `$HOME`
+
+Change files in `home/` and let chezmoi apply them. Editing the live
+`~/.zshrc` or `~/.config/...` directly gets overwritten on the next apply and
+loses the change.
+
+Validate before committing:
+
+```sh
+chezmoi diff                 # what apply would change
+chezmoi apply --dry-run --verbose
+chezmoi execute-template '{{ .personal }}'   # evaluate a template expression
+chezmoi doctor
+```
+
+`chezmoi apply` is safe to run locally but does modify the machine: install it
+only when intended, and prefer `--dry-run` while iterating.
+
+## Secrets rules (hard requirements)
+
+**Never read, print, echo, log, or paste the BWS access token, any secret
+value, or the machine data file.** This means no `cat`, `grep`, `sed`,
+`head`, `diff`, `jq`, editor, or language-runtime read of:
+
+- `~/.config/chezmoi/chezmoi.toml` (holds `[data].accessToken`)
+- anything under `~/.config/chezmoi/` that may contain tokens or state
+- the output of `chezmoi data`, `chezmoi execute-template '{{ .accessToken }}'`,
+  `bws secret get/list`, `env`/`printenv`, or any command that expands a token
+
+Bad: `cat ~/.config/chezmoi/chezmoi.toml`, `chezmoi data`,
+`chezmoi execute-template '{{ .accessToken }}'`, `bws secret get <id>`.
+
+Good: inspect `home/.chezmoi.toml.tmpl` (the template, not the rendered file)
+and use the UUIDs already written in the templates. If a task genuinely
+requires a secret value, stop and ask the human to run the command and share
+only the non-secret outcome — never ask them to paste the secret either.
+
+- Never commit secret values, tokens, private keys, or personal identifiers
+  (email addresses, internal hostnames) that live in Bitwarden Secrets Manager.
+- Templates fetch secrets by UUID with `bitwardenSecrets` / `bws`, e.g.
+  `{{ (bitwardenSecrets "<uuid>" .accessToken).value | trim | quote }}`. Do not
+  resolve the UUID to a value; the UUID alone is what the code needs.
+- If a command fails because a token is missing or expired, report that and
+  point the human at `chezmoi init` / the BWS token prompt. Do not go looking
+  for the token yourself.
+- Public material (e.g. the CA fingerprint in `step-bootstrap.sh.tmpl`) may be
+  committed. The CA URL is not public and stays in Bitwarden.
+
+## Scripts
+
+`home/.chezmoiscripts/` runs in filename order; the leading number is the
+ordering key.
+
+- `run_once_*` runs once per machine (state in chezmoi's `scriptState`
+  bucket). `run_onchange_*` re-runs when the script content changes.
+- A templated `run_onchange_` script that must re-run when a *different* file
+  changes needs that file's hash in a comment — see the `sha256sum` line in
+  `run_onchange_after_mise.sh.tmpl`.
+- Reset a stuck one-shot script with
+  `chezmoi state delete-bucket --bucket=scriptState && chezmoi apply`.
+- Scripts must be idempotent and must degrade gracefully when a tool or the
+  network is missing (follow the existing `exit 0` / `exit 1` retry pattern
+  instead of failing the whole apply).
+
+## Test and verify
+
+- Shell script syntax: `bash -n <file>` / `sh -n <file>`.
+- Rendered-templating mistakes usually show up as `chezmoi diff` errors; run it
+  after any `.tmpl` change.
+- `git config` changes: `chezmoi apply ~/.config/git/config` then
+  `git config --global --list --show-origin` to confirm the merge.
+- The mise script emits zsh completions; re-run apply if completions look
+  stale.
+- There is no test suite. Treat `chezmoi diff` + `chezmoi apply --dry-run` as
+  the checks, and mention in the commit message what was verified on which OS.
+
+## Style
+
+- Follow `.editorconfig` (LF, UTF-8, final newline, no trailing whitespace,
+  4 spaces; 2 for JSON/Markdown/YAML).
+- Match the surrounding file: templates use `{{- ... -}}` whitespace control to
+  keep rendered configs tidy.
+- Comments explain *why* (a workaround, a hostname quirk, a security
+  decision), not what the line does. Keep them; they carry machine-specific
+  knowledge that is not obvious from the code.
+- Keep changes small and task-scoped. Do not reformat unrelated files, and do
+  not add tooling, linters, or CI that the repo does not already use.
+
+## Committing
+
+- Default branch is `main`; history is linear-ish and commit messages are
+  short imperative phrases (sometimes generated by chezmoi's auto-commit on
+  macOS).
+- Never `git push --force` to `main`, never rewrite published history, and
+  never commit anything that `chezmoi diff` would reveal as a secret.
+- If a change needs a machine reboot, logout, or a re-login (Dock, keyboard,
+  SSH agent), say so in the PR/commit description rather than assuming it
+  applied live.

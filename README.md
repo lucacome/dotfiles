@@ -1,6 +1,11 @@
 # dotfiles
 
-Personal dotfiles managed with [chezmoi](https://www.chezmoi.io/), targeting macOS and Linux.
+Personal dotfiles managed with [chezmoi](https://www.chezmoi.io/), targeting
+macOS and Linux.
+
+The repository root is not the chezmoi source state: `home/` is, via
+`.chezmoiroot`. Top-level files (`README.md`, `AGENTS.md`, `.editorconfig`,
+`.install-mise.sh`) are repo housekeeping and never land in `$HOME`.
 
 ## Setup
 
@@ -11,15 +16,30 @@ sh -c "$(curl -fsLS get.chezmoi.io)" -- init --apply lucacome
 The first apply prompts once for the Bitwarden Secrets Manager access token and
 stores it in `~/.config/chezmoi/chezmoi.toml` as `[data].accessToken`.
 
-The pre-source hook installs mise and the `bws` CLI before templates are
-rendered; the remaining mise tools are installed at the end of the same apply.
+The pre-source hook (`.install-mise.sh`) installs mise and the `bws` CLI before
+templates are rendered, because the secret templates call `bws`. Remaining mise
+tools install at the end of the same apply.
+
+Machines are classified in `.chezmoi.toml.tmpl`:
+
+| Hostname | Result |
+|---|---|
+| `rpi`, `pve` | headless + personal |
+| `studio`, `mbair` | personal |
+| anything else, on a TTY | prompts for `headless` and `ephemeral` |
+| codespaces, devcontainers, vagrant, no TTY | ephemeral + headless |
+
+These flags feed `[data]` (`docker`, `ephemeral`, `headless`, `personal`,
+`osid`) and drive both the templates and `.chezmoiignore.tmpl` — personal-only
+files (`.ssh`, ghostty, tmux, psql) and OS-specific trees are skipped per
+machine.
 
 ## Secrets
 
-Anything that should not be public (git email, CA URL) lives in Bitwarden
-Secrets Manager. The access token is prompted once by `promptStringOnce` and
-kept in `~/.config/chezmoi/chezmoi.toml`, machine-local and never in the repo.
-`chezmoi data` prints it, so do not share that output.
+Anything that should not be public (git email, CA URL, SSH cert email) lives in
+Bitwarden Secrets Manager. The access token is prompted once by
+`promptStringOnce` and kept in `~/.config/chezmoi/chezmoi.toml`, machine-local
+and never in the repo. `chezmoi data` prints it, so do not share that output.
 
 Templates read a secret by its UUID:
 
@@ -27,25 +47,40 @@ Templates read a secret by its UUID:
 email = {{ (bitwardenSecrets "<secret-uuid>" .accessToken).value | trim | quote }}
 ```
 
+or, for tools that want the value in their own environment:
+
+```gotemplate
+export GITHUB_TOKEN={{ output "bws" "run" "--" "printenv" "github_token" | trim | quote }}
+```
+
 List keys and IDs with:
 
 ```sh
 BWS_ACCESS_TOKEN="$(chezmoi execute-template '{{ .accessToken }}')" \
-  bws secret list -o json | jq -r '.[] | "\(.key)\t\(.id)"'
+  bws secret list -o table
 ```
 
-Nothing non-public goes into the repo itself: no secret values, no tokens.
-`ca_url` is a secret only because it embeds a private hostname.
+The token is expanded inside the command, never printed. Do not `cat
+~/.config/chezmoi/chezmoi.toml` and do not run `chezmoi data` in a shared
+terminal — both expose the access token.
 
-Templates fetch a secret by key at apply time:
+Nothing non-public goes into the repo itself: no secret values, no tokens, and
+nothing secret in `[data]`.
 
-```gotemplate
-email = {{ output "bws" "run" "--" "printenv" "gmail" | trim | quote }}
-export GITHUB_TOKEN={{ output "bws" "run" "--" "printenv" "github_token" | trim | quote }}
-```
+## What gets installed
 
-Keys are listed with `bws secret list -o table`. Nothing non-public goes into
-`.chezmoi.toml.tmpl` or `[data]`: `chezmoi data` prints it.
+- **macOS**: `brew bundle` over the list in
+  `home/.chezmoiscripts/darwin/run_onchange_before_install-packages.sh.tmpl`,
+  plus the App Store build of Bitwarden (Touch ID) via `mas`.
+- **Linux** (Debian, Raspbian, Ubuntu): the apt list in
+  `home/.chezmoiscripts/linux/run_onchange_before_install-packages.sh.tmpl`.
+- **mise** (`~/.config/mise/config.toml.tmpl`): `bitwarden`,
+  `bitwarden-secrets-manager`; Linux also gets `age`, `atuin`, `eza`, `neovim`,
+  `oh-my-posh`, `usage`, `zoxide`.
+- **oh-my-zsh** and the plugin archives (autosuggestions, completions, syntax
+  highlighting) are fetched as chezmoi externals from
+  `.chezmoiexternal.toml.tmpl`, refreshed weekly. The plugin list is
+  `[data].zshPlugins` in `.chezmoi.toml.tmpl`.
 
 ## Contents
 
@@ -53,57 +88,108 @@ Keys are listed with `bws secret list -o table`. Nothing non-public goes into
 
 | Tool | Purpose |
 |---|---|
-| [Zsh](https://www.zsh.org/) + [Oh My Zsh](https://ohmyz.sh/) | Shell with plugins configured via template |
+| [Zsh](https://www.zsh.org/) + [Oh My Zsh](https://ohmyz.sh/) | Shell, plugins from `[data].zshPlugins` |
 | [oh-my-posh](https://ohmyposh.dev/) | Prompt theme (`shell_theme.omp.json`) |
-| [Atuin](https://atuin.sh/) | Shell history with sync |
+| [Atuin](https://atuin.sh/) | Shell history with sync (`disable-up-arrow`) |
+| [zoxide](https://github.com/ajeetdsouza/zoxide) | `cd` replacement (`ZOXIDE_CMD_OVERRIDE=cd`) |
 
-Useful options enabled: `autocd`, `autopushd`, `share_history`, large history (10M entries), and `Ctrl+Space` to accept autosuggestions.
+`~/.zshenv` sets `PATH` and locale only, so non-interactive shells (ssh, cron,
+scripts) get the same environment. `~/.zshrc` holds everything interactive:
+oh-my-zsh plugins, 10M-entry shared history, `autocd`/`autopushd`,
+`Ctrl+Space` to accept an autosuggestion, fzf defaults, `cdg`, and on macOS the
+`sshl` wrapper that renews the step-issued SSH certificate before connecting.
+`~/.zprofile` loads Homebrew (`HOMEBREW_NO_ANALYTICS`, prefers Homebrew curl).
 
-### macOS Desktop
+### Terminal and multiplexer
+
+| Tool | Purpose |
+|---|---|
+| [Ghostty](https://ghostty.org/) | Terminal (macOS, personal machines only) |
+| [tmux](https://github.com/tmux/tmux) | Multiplexer; `sesh` for sessions, `o` opens a session picker |
+
+### Git
+
+`~/.config/git/config` is templated: SSH commit signing with
+`id_ed25519_github`, delta as pager and diff filter, rebase-on-pull, `zdiff3`
+conflicts, rerere, `gh` as credential helper on macOS, and `hk` commit
+hooks. Note `git maintenance` is scoped to this repo.
+
+`run_once_after_20-github-auth.sh.tmpl` creates `~/.ssh/id_ed25519_github`,
+logs in with `gh`, and registers that key — it never touches the default
+`~/.ssh/id_ed25519`. The matching `Host github.com` block lives in
+`~/.ssh/config`. Re-run after rotating the key:
+
+```sh
+chezmoi state delete-bucket --bucket=scriptState && chezmoi apply
+```
+
+### macOS desktop
 
 | Tool | Purpose |
 |---|---|
 | [AeroSpace](https://github.com/nikitabobko/AeroSpace) | Tiling window manager |
-| [Sketchybar](https://felixkratz.github.io/SketchyBar/) | Custom menu bar |
-| [JankyBorders](https://github.com/FelixKratz/JankyBorders) | Focused window border highlight |
-| [Karabiner-Elements](https://karabiner-elements.pqrs.org/) | Keyboard customization & remapping |
+| [StableBar](https://github.com/Seb-GRAF/StableBar) | Menu bar widgets (`stablebar/config.json`) |
+| [JankyBorders](https://github.com/FelixKratz/JankyBorders) | Focused window border |
+| [Karabiner-Elements](https://karabiner-elements.pqrs.org/) | Keyboard remapping |
+| [Raycast](https://www.raycast.com/) | Launcher; script commands in `raycast-commands/` |
+| [Rex](https://rex.app/) | Terminal panes, routed via `bin/rex-pane.sh` |
 
-### Terminal
+`rex-pane.sh` sends the direction keys to Rex panes when Rex is frontmost and
+falls through to AeroSpace otherwise. System defaults and the Dock are set by
+`run_onchange_after_configure-defaults.sh` and
+`run_onchange_after_configure-dock.sh`.
 
-[Ghostty](https://ghostty.org/)
+### Tool management
 
-### Tool Management
-
-[mise](https://mise.jdx.dev/) manages tool versions. Managed tools include:
-
-- `bitwarden` / `bitwarden-secrets-manager`
-- `age`, `atuin`, `oh-my-posh`, `eza` (Linux only)
+[mise](https://mise.jdx.dev/) manages tool versions not covered by the OS
+package manager. `run_onchange_after_mise.sh.tmpl` re-runs only when the mise
+config changes, and regenerates zsh completions.
 
 ### Aliases
 
-Aliases are templated per OS/available tools:
+Aliases are templated per OS and available tools (`home/dot_aliases.tmpl`):
 
 | Alias | Command |
 |---|---|
-| `update` | Full system update (brew on macOS, apt on Debian, + mise) |
+| `update` | Full system update (brew/apt), mise, npm, gh extensions, then `chezmoi update` |
 | `cat` | `bat` / `batcat` |
-| `ls` / `la` / `ll` / `lrt` / `lart` | `eza` variants with git integration |
+| `ls` / `la` / `ll` / `lrt` / `lart` | `eza` variants with git integration (a function, so `ls -t` etc. still work) |
 | `fd` | `fdfind` |
+| `sed` / `grep` / `tar` / `awk` / `units` | GNU variants when installed |
+
+On the Proxmox host `pve` there are also `update-apps` and `update-lxcs`.
 
 ## Structure
 
 ```sh
-home/
-├── dot_aliases.tmpl          # Shell aliases (OS-aware)
-├── dot_zprofile.tmpl         # Homebrew env setup
-├── dot_zshrc.tmpl            # Zsh config with oh-my-zsh
+home/                          # chezmoi source state (see .chezmoiroot)
+├── .chezmoi.toml.tmpl         # config template: prompts, [data], plugins, git
+├── .chezmoiexternal.toml.tmpl # oh-my-zsh + plugin archives, tpm
+├── .chezmoiignore.tmpl        # per-OS / per-profile exclusions
+├── .chezmoiscripts/
+│   ├── run_onchange_after_mise.sh.tmpl
+│   ├── darwin/                # brew bundle, defaults, dock, github auth, step CA
+│   └── linux/                 # apt packages, chsh
+├── bin/                       # rex-pane.sh
+├── raycast-commands/          # Raycast script commands
+├── dot_aliases.tmpl           # shell aliases (OS-aware)
+├── dot_zprofile.tmpl          # Homebrew env
+├── dot_zshenv.tmpl            # PATH and locale for every shell
+├── dot_zshrc.tmpl             # zsh + oh-my-zsh config
+├── empty_dot_hushlogin        # no "last login" banner
+├── private_dot_ssh/           # config, authorized_keys, socket dir
 └── dot_config/
-    ├── aerospace/            # AeroSpace tiling WM config
-    ├── atuin/                # Shell history config
-    ├── borders/              # JankyBorders config
-    ├── ghostty/              # Ghostty terminal config
-    ├── mise/                 # mise tool version config
-    ├── karabiner/            # Karabiner-Elements keyboard config
-    ├── oh-my-posh/           # Prompt theme
-    └── sketchybar/           # Menu bar
+    ├── aerospace/             # tiling WM
+    ├── atuin/                 # shell history
+    ├── borders/               # window borders
+    ├── ghostty/               # terminal
+    ├── git/                   # git config (templated)
+    ├── mise/                  # tool versions
+    ├── oh-my-posh/            # prompt theme
+    ├── private_karabiner/     # keyboard config
+    ├── stablebar/             # menu bar
+    └── tmux/                  # config + sesh picker script
 ```
+
+See [AGENTS.md](AGENTS.md) for the editing workflow, chezmoi naming rules, and
+what to check before committing.
