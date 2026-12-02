@@ -54,7 +54,16 @@
         "windows": true,
         "focusedWindowStyle": {},
         "magnification": null,
-        "titleLength": 0
+        "titleLength": 0,
+        "order": [
+          "Z",
+          "X",
+          "C",
+          "V",
+          "B",
+          "N",
+          "M"
+        ]
       }
     },
     {
@@ -218,24 +227,24 @@
   ],
   "screens": {
     "laptop": {
-      "bar": {
-        "height": 44
-      },
       "workspaceDefaults": {
         "appStyle": {
           "width": 30,
           "height": 30
         }
+      },
+      "bar": {
+        "height": 44
       }
     },
     "monitor": {
       "bar": {
-        "height": 44
+        "height": 48
       },
       "workspaceDefaults": {
         "appStyle": {
-          "width": 30,
-          "height": 30
+          "width": 34,
+          "height": 34
         }
       }
     }

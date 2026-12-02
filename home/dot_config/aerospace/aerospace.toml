@@ -91,12 +91,12 @@ on-window-detected = [
 #                 See:
 #                 https://nikitabobko.github.io/AeroSpace/guide#assign-workspaces-to-monitors
 [gaps]
-    inner.horizontal = 10
-    inner.vertical =   10
-    outer.left =       20
-    outer.bottom =     20
-    outer.top =        [{ monitor.'^built-in retina display$' = 10 }, 50]
-    outer.right =      20
+    inner.horizontal = 14
+    inner.vertical =   14
+    outer.left =       24
+    outer.bottom =     24
+    outer.top =        [{ monitor.'^built-in retina display$' = 14 }, 54]
+    outer.right =      24
 
 # 'main' binding mode declaration
 # See: https://nikitabobko.github.io/AeroSpace/guide#binding-modes
@@ -202,13 +202,13 @@ on-window-detected = [
     7 = 'main'
     8 = 'main'
     9 = 'main'
-    Z = ['secondary', 'main']
-    X = ['secondary', 'main']
-    C = ['secondary', 'main']
-    V = ['secondary', 'main']
-    B = ['secondary', 'main']
-    N = ['secondary', 'main']
-    M = ['secondary', 'main']
+    "Z" = ['secondary', 'main']
+    "X" = ['secondary', 'main']
+    "C" = ['secondary', 'main']
+    "V" = ['secondary', 'main']
+    "B" = ['secondary', 'main']
+    "N" = ['secondary', 'main']
+    "M" = ['secondary', 'main']
 
 # 'service' binding mode declaration.
 # See: https://nikitabobko.github.io/AeroSpace/guide#binding-modes
