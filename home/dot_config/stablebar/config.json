@@ -12,7 +12,14 @@
     {
       "id": "apple",
       "type": "appleMenu",
-      "position": "left"
+      "position": "left",
+      "layout": {
+        "type": "symbol",
+        "name": "apple.logo",
+        "style": {
+          "iconSize": 18
+        }
+      }
     },
     {
       "id": "sound",
