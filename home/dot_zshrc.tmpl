@@ -139,6 +139,7 @@ compdef _comp_cdg cdg
 
 zstyle ':omz:plugins:alias-finder' autoload yes
 zstyle ':omz:plugins:alias-finder' exact yes
+zstyle ':omz:update' verbose minimal
 zstyle ':completion:*' list-colors ${(s.:.)LS_COLORS}
 
 {{- if not .ephemeral }}
