@@ -14,5 +14,7 @@ if ! command -v step >/dev/null 2>&1; then
 fi
 
 if ! step ca bootstrap --ca-url "$CA_URL" --fingerprint "$CA_FP" --install --force; then
+	# Fail so the run is not recorded as done; run_onchange only re-runs on failure or content change.
 	echo "step-ca unreachable; run 'chezmoi state delete-bucket --bucket=scriptState' then apply on the LAN/VPN" >&2
+	exit 1
 fi

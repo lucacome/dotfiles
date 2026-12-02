@@ -20,8 +20,9 @@ if ! command -v gh >/dev/null 2>&1; then
 	exit 1
 fi
 if [ ! -t 0 ]; then
+	# Exit non-zero: a run_once script that exits 0 is recorded as done and never retried.
 	echo "github-auth: no terminal; run 'chezmoi state delete-bucket --bucket=scriptState && chezmoi apply' from a terminal" >&2
-	exit 0
+	exit 1
 fi
 
 short=$(hostname -s)
