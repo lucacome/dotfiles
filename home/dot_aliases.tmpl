@@ -16,6 +16,8 @@
 {{- if lookPath "chezmoi" -}}
 {{- $update = printf "%s && chezmoi update" $update -}}
 {{- end -}}
+{{- /* Last: `omz update` may offer to reload the shell, which ends the chain. */ -}}
+{{- $update = printf "%s && omz update" $update -}}
 alias update='{{ $update }}'
 
 {{- if eq .chezmoi.hostname "pve" }}

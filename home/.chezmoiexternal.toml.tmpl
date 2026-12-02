@@ -1,22 +1,3 @@
-# Track upstream master, refreshed at most once a week (refreshPeriod).
-# Nothing moves between weekly checks; there is no tag to pin, these projects
-# ship from master.
-[".oh-my-zsh"]
-    type = "archive"
-    url = "https://github.com/ohmyzsh/ohmyzsh/archive/master.tar.gz"
-    # Not exact: ~/.oh-my-zsh/custom is user territory (aliases, themes).
-    exact = false
-    stripComponents = 1
-    refreshPeriod = "168h"
-    exclude = [
-        "*/.editorconfig",
-        "*/.gitattributes",
-        "*/.github",
-        "*/.gitignore",
-        "*/templates",
-        "*/themes",
-    ]
-
 [".oh-my-zsh/custom/plugins/zsh-completions"]
     type = "archive"
     url = "https://github.com/zsh-users/zsh-completions/archive/master.tar.gz"
