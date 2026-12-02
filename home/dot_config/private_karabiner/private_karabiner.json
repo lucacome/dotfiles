@@ -95,6 +95,44 @@
             ]
           },
           {
+            "description": "Hyper Key + tab",
+            "manipulators": [
+              {
+                "type": "basic",
+                "from": {
+                  "key_code": "tab",
+                  "modifiers": {
+                    "optional": [
+                      "any"
+                    ]
+                  }
+                },
+                "conditions": [
+                  {
+                    "type": "variable_if",
+                    "name": "hyper",
+                    "value": 1
+                  },
+                  {
+                    "type": "variable_if",
+                    "name": "hyper_sublayer",
+                    "value": 0
+                  }
+                ],
+                "to": [
+                  {
+                    "software_function": {
+                      "open_application": {
+                        "frontmost_application_history_index": 1
+                      }
+                    }
+                  }
+                ],
+                "description": "Focus previous app"
+              }
+            ]
+          },
+          {
             "description": "Hyper Key + a",
             "manipulators": [
               {
@@ -357,10 +395,14 @@
                 ],
                 "to": [
                   {
-                    "shell_command": "open -a 'Brave Browser.app'"
+                    "software_function": {
+                      "open_application": {
+                        "bundle_identifier": "com.brave.Browser"
+                      }
+                    }
                   }
                 ],
-                "description": "Open -a 'Brave Browser.app'"
+                "description": "Open Brave Browser"
               },
               {
                 "type": "basic",
@@ -381,10 +423,14 @@
                 ],
                 "to": [
                   {
-                    "shell_command": "open -a 'Calendar.app'"
+                    "software_function": {
+                      "open_application": {
+                        "bundle_identifier": "com.apple.iCal"
+                      }
+                    }
                   }
                 ],
-                "description": "Open -a 'Calendar.app'"
+                "description": "Open Calendar"
               },
               {
                 "type": "basic",
@@ -429,10 +475,14 @@
                 ],
                 "to": [
                   {
-                    "shell_command": "open -a 'Finder.app'"
+                    "software_function": {
+                      "open_application": {
+                        "bundle_identifier": "com.apple.finder"
+                      }
+                    }
                   }
                 ],
-                "description": "Open -a 'Finder.app'"
+                "description": "Open Finder"
               },
               {
                 "type": "basic",
@@ -453,10 +503,14 @@
                 ],
                 "to": [
                   {
-                    "shell_command": "open -a 'Messages.app'"
+                    "software_function": {
+                      "open_application": {
+                        "bundle_identifier": "com.apple.MobileSMS"
+                      }
+                    }
                   }
                 ],
-                "description": "Open -a 'Messages.app'"
+                "description": "Open Messages"
               },
               {
                 "type": "basic",
@@ -477,10 +531,14 @@
                 ],
                 "to": [
                   {
-                    "shell_command": "open -a 'Music.app'"
+                    "software_function": {
+                      "open_application": {
+                        "bundle_identifier": "com.apple.Music"
+                      }
+                    }
                   }
                 ],
-                "description": "Open -a 'Music.app'"
+                "description": "Open Music"
               },
               {
                 "type": "basic",
@@ -501,10 +559,14 @@
                 ],
                 "to": [
                   {
-                    "shell_command": "open -a 'Bitwarden.app'"
+                    "software_function": {
+                      "open_application": {
+                        "bundle_identifier": "com.bitwarden.desktop"
+                      }
+                    }
                   }
                 ],
-                "description": "Open -a 'Bitwarden.app'"
+                "description": "Open Bitwarden"
               },
               {
                 "type": "basic",
@@ -525,10 +587,14 @@
                 ],
                 "to": [
                   {
-                    "shell_command": "open -a 'Discord.app'"
+                    "software_function": {
+                      "open_application": {
+                        "bundle_identifier": "com.hnc.Discord"
+                      }
+                    }
                   }
                 ],
-                "description": "Open -a 'Discord.app'"
+                "description": "Open Discord"
               },
               {
                 "type": "basic",
@@ -549,10 +615,14 @@
                 ],
                 "to": [
                   {
-                    "shell_command": "open -a 'Signal.app'"
+                    "software_function": {
+                      "open_application": {
+                        "bundle_identifier": "org.whispersystems.signal-desktop"
+                      }
+                    }
                   }
                 ],
-                "description": "Open -a 'Signal.app'"
+                "description": "Open Signal"
               },
               {
                 "type": "basic",
@@ -573,10 +643,14 @@
                 ],
                 "to": [
                   {
-                    "shell_command": "open -a 'Ghostty.app'"
+                    "software_function": {
+                      "open_application": {
+                        "bundle_identifier": "com.mitchellh.ghostty"
+                      }
+                    }
                   }
                 ],
-                "description": "Open -a 'Ghostty.app'"
+                "description": "Open Ghostty"
               },
               {
                 "type": "basic",
@@ -597,10 +671,14 @@
                 ],
                 "to": [
                   {
-                    "shell_command": "open -a 'Visual Studio Code - Insiders.app'"
+                    "software_function": {
+                      "open_application": {
+                        "bundle_identifier": "com.microsoft.VSCodeInsiders"
+                      }
+                    }
                   }
                 ],
-                "description": "Open -a 'Visual Studio Code - Insiders.app'"
+                "description": "Open Visual Studio Code - Insiders"
               },
               {
                 "type": "basic",
@@ -621,10 +699,14 @@
                 ],
                 "to": [
                   {
-                    "shell_command": "open -a 'Whatsapp.app'"
+                    "software_function": {
+                      "open_application": {
+                        "bundle_identifier": "net.whatsapp.WhatsApp"
+                      }
+                    }
                   }
                 ],
-                "description": "Open -a 'Whatsapp.app'"
+                "description": "Open WhatsApp"
               },
               {
                 "type": "basic",
@@ -645,10 +727,14 @@
                 ],
                 "to": [
                   {
-                    "shell_command": "open -a 'System Settings.app'"
+                    "software_function": {
+                      "open_application": {
+                        "bundle_identifier": "com.apple.systempreferences"
+                      }
+                    }
                   }
                 ],
-                "description": "Open -a 'System Settings.app'"
+                "description": "Open System Settings"
               },
               {
                 "type": "basic",
@@ -669,10 +755,14 @@
                 ],
                 "to": [
                   {
-                    "shell_command": "open -a 'zoom.us.app'"
+                    "software_function": {
+                      "open_application": {
+                        "bundle_identifier": "us.zoom.xos"
+                      }
+                    }
                   }
                 ],
-                "description": "Open -a 'zoom.us.app'"
+                "description": "Open Zoom"
               }
             ]
           },
