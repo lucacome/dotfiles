@@ -34,19 +34,8 @@ alias cat=batcat
 alias fd=fdfind
 {{- end }}
 {{- if lookPath "eza" }}
-# eza as ls. The oh-my-zsh eza plugin owns la/ll/lS/lT/ldot/lD/lsd and takes
-# its defaults from the zstyles in .zshrc. Unalias first: the plugin aliases
-# ls, and an alias beats a function. `\ls` still runs the system ls.
-unalias ls 2>/dev/null
-# eza prints nothing when it has no path and stdout is not a tty, so
-# `ls | grep foo` would be empty without the `.`. Defaults match the zstyles.
-ls() {
-  local a has_path=0
-  for a; do [[ $a == -* ]] || has_path=1; done
-  (( has_path )) || [[ -t 1 ]] || set -- "$@" .
-  command eza -g --git --group-directories-first --hyperlink=auto \
-    --time-style=long-iso --color-scale=size "$@"
-}
+# eza as ls: the oh-my-zsh eza plugin owns ls/la/ll/lS/lT/ldot/lD/lsd and
+# applies the zstyles from .zshrc. `\ls` still runs the system ls.
 # eza sorts ascending; -r keeps the ls -t/-S "newest/largest first" order.
 alias lrt='ls -l -snewest -r'
 alias lart='ls -l -a -snewest -r'
