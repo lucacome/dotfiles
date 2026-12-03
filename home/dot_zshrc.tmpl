@@ -42,10 +42,6 @@ ZSH_HIGHLIGHT_HIGHLIGHTERS=(main brackets cursor)
 
 fpath+=${ZSH_CUSTOM:-${ZSH:-~/.oh-my-zsh}/custom}/plugins/zsh-completions/src
 {{ if lookPath "eza" }}
-# Appended after common-aliases so the eza plugin wins the alias names it
-# shares. The plugin reads these zstyles while loading, so they must be
-# set before oh-my-zsh.sh.
-plugins+=(eza)
 zstyle ':omz:plugins:eza' 'show-group' yes
 zstyle ':omz:plugins:eza' 'dirs-first' yes
 zstyle ':omz:plugins:eza' 'git-status' yes
