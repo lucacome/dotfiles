@@ -36,12 +36,12 @@ alias fd=fdfind
 {{- if lookPath "eza" }}
 # eza as ls: the oh-my-zsh eza plugin owns ls/la/ll/lS/lT/ldot/lD/lsd and
 # applies the zstyles from .zshrc. `\ls` still runs the system ls.
-# eza sorts ascending; -r keeps the ls -t/-S "newest/largest first" order.
-alias lrt='ls -l -snewest -r'
-alias lart='ls -l -a -snewest -r'
+# eza sorts ascending, so plain -snewest/-ssize match ls -lrt / -lrS;
+# -r is only for lt/lS (newest/largest first). lT stays the plugin's oldest-first.
+alias lrt='ls -l -snewest'
+alias lart='ls -l -a -snewest'
 alias lt='ls -l -snewest -r'
 alias lS='ls -l -ssize -r'
-alias lT='ls -l -snewest -r'
 # common-aliases defines these with BSD ls letters eza rejects (-F wants WHEN,
 # -t wants a field), so redefine the ones the plugin leaves behind.
 alias l='ls -l'
