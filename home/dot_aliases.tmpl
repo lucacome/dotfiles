@@ -34,67 +34,31 @@ alias cat=batcat
 alias fd=fdfind
 {{- end }}
 {{- if lookPath "eza" }}
-# `ls` translates the classic ls letters onto eza so old habits work:
-# t -> sort by mtime, u -> accessed, S -> size; h and G are dropped because
-# eza is already human-readable and coloured and uses -h/-G for header/grid.
-# The group column is always on (-g), in long listings only.
-# `\ls` or `command ls` still runs the system ls. Unalias first: oh-my-zsh
-# already aliases ls to `ls -G`, and an alias beats a function.
+# eza as ls. The oh-my-zsh eza plugin owns la/ll/lS/lT/ldot/lD/lsd and takes
+# its defaults from the zstyles in .zshrc. Unalias first: the plugin aliases
+# ls, and an alias beats a function. `\ls` still runs the system ls.
 unalias ls 2>/dev/null
+# eza prints nothing when it has no path and stdout is not a tty, so
+# `ls | grep foo` would be empty without the `.`. Defaults match the zstyles.
 ls() {
-  emulate -L zsh
-  local -a args
-  local arg ch
-  local sort_field="" rev=0 sep=0 have_path=0 grouping=1
-  for arg in "$@"; do
-    if (( sep )); then
-      args+=("$arg")
-      have_path=1
-    elif [[ $arg == -- ]]; then
-      sep=1
-      args+=("--")
-    elif [[ $arg == --* ]]; then
-      args+=("$arg")
-    elif [[ $arg == -s?* ]]; then
-      args+=("$arg") # eza sort field attached, e.g. -snewest
-      grouping=0
-    elif [[ $arg == -?* ]]; then
-      for ch in ${(s::)${arg#-}}; do
-        case $ch in
-          t) sort_field=time ;;
-          u) sort_field=accessed ;;
-          S) sort_field=size ;;
-          r) rev=1 ;;
-          h|G) ;;
-          *) args+=("-$ch") ;;
-        esac
-      done
-    else
-      args+=("$arg")
-      have_path=1
-    fi
-  done
-  # eza prints nothing at all when it has no path and stdout is a pipe, so
-  # `ls | grep foo` would be empty without this.
-  (( have_path )) || args+=(".")
-  # eza sorts ascending by default; ls -t/-S mean newest/largest first, so the
-  # direction has to be flipped, and a user -r flips it back.
-  if [[ -n $sort_field ]]; then
-    args+=(-s "$sort_field")
-    (( rev )) || args+=(-r)
-    grouping=0 # pinning dirs first fights a time/size sort
-  elif (( rev )); then
-    args+=(-r)
-  fi
-  # Defaults; anything the user passes comes after and wins.
-  local -a base=(-g --git --hyperlink=auto --time-style=long-iso --color-scale=size)
-  (( grouping )) && base+=(--group-directories-first)
-  command eza "${base[@]}" "${args[@]}"
+  local a has_path=0
+  for a; do [[ $a == -* ]] || has_path=1; done
+  (( has_path )) || [[ -t 1 ]] || set -- "$@" .
+  command eza -g --git --group-directories-first --hyperlink=auto \
+    --time-style=long-iso --color-scale=size "$@"
 }
-alias la='ls -gla --git'
-alias ll='ls -gl --git'
-alias lrt='ls -gl -snewest --git'
-alias lart='ls -gla -snewest --git'
+# eza sorts ascending; -r keeps the ls -t/-S "newest/largest first" order.
+alias lrt='ls -l -snewest -r'
+alias lart='ls -l -a -snewest -r'
+alias lt='ls -l -snewest -r'
+alias lS='ls -l -ssize -r'
+alias lT='ls -l -snewest -r'
+# common-aliases defines these with BSD ls letters eza rejects (-F wants WHEN,
+# -t wants a field), so redefine the ones the plugin leaves behind.
+alias l='ls -l'
+alias lr='ls -l -R -snewest -r'
+alias lsn='ls -1'
+alias lsr='ls -l -R -a'
 {{- end }}
 {{- if lookPath "gsed" }}
 # GNU core userland for typed commands only. Aliases are not inherited by
