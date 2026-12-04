@@ -90,3 +90,7 @@
 
 [hooks.read-source-state.pre]
     command = ".local/share/chezmoi/.install-mise.sh"
+
+[diff]
+    pager = "delta"
+    args = ["--diff", "{{ "{{" }} .Destination {{ "}}" }}", "{{ "{{" }} .Target {{ "}}" }}"]
