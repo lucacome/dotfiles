@@ -204,3 +204,85 @@ rex.action({
   end,
 })
 
+-- Jump to panes whose program is waiting on you (blocked), then ones that just
+-- finished (done). Programs report this with OSC 7501; opencode does.
+local waiting_rank = { blocked = 1, done = 2 }
+
+local function waiting_panes()
+  local panes = {}
+  -- A connection can only read the blocks of the session it is attached to.
+  -- Attach to all of them for this call, or every session but the current fails.
+  local sessions, attach_err = rex.call("session.attach_all", { event_scope = "all" })
+  if attach_err ~= nil then error(attach_err, 0) end
+  for _, session in ipairs((sessions or {}).sessions or {}) do
+    local blocks = (rex.call("session.list_blocks", { session_id = session.session_id }) or {}).blocks or {}
+    for _, block in ipairs(blocks) do
+      if block.placement == "placed" and block.creator_name == "com.superlogical.terminal" then
+        local status = rex.call("block.method", {
+          session_id = session.session_id,
+          block_id = block.block_id,
+          method = "program_status",
+        })
+        local best
+        for _, record in ipairs((status or {}).records or {}) do
+          local rank = waiting_rank[record.state]
+          if rank and (not best or rank < best.rank) then
+            best = { rank = rank, updated_at = record.updated_at }
+          end
+        end
+        if best then
+          panes[#panes + 1] = {
+            session_id = session.session_id,
+            window_id = block.window_id,
+            block_id = block.block_id,
+            rank = best.rank,
+            updated_at = best.updated_at,
+          }
+        end
+      end
+    end
+  end
+  table.sort(panes, function(a, b)
+    if a.rank ~= b.rank then return a.rank < b.rank end
+    if a.updated_at ~= b.updated_at then return a.updated_at > b.updated_at end
+    return a.block_id < b.block_id
+  end)
+  return panes
+end
+
+rex.action({
+  name = "focus_waiting",
+  title = "Focus Pane Waiting for Input",
+  category = "Pane",
+  keywords = "agent blocked permission done waiting",
+  args = { direction = "string" },
+  run = function(ctx, args)
+    local panes = waiting_panes()
+    if #panes == 0 then return { focused = false } end
+    -- Stay put if the current pane is already the only one waiting.
+    local target = panes[1]
+    for i, pane in ipairs(panes) do
+      if pane.block_id == ctx.block_id then
+        local step = args.direction == "next" and 1 or -1
+        target = panes[(i - 1 + step) % #panes + 1]
+        break
+      end
+    end
+    if target.session_id ~= ctx.session_id then
+      rex.client.queue("session.select", {
+        session_id = target.session_id,
+        window_id = target.window_id,
+      })
+    end
+    rex.call("session.focus_block", {
+      session_id = target.session_id,
+      block_id = target.block_id,
+    })
+    return { focused = true, block_id = target.block_id }
+  end,
+})
+
+-- `'` is tmux's other-pane key and is free behind your prefix.
+rex.bind("ctrl+a>'", "focus_waiting", { direction = "next" })
+rex.bind("ctrl+a>shift+'", "focus_waiting", { direction = "previous" })
+
