@@ -9,9 +9,12 @@
 # Rex has no directional pane swap yet (only `rex swap BLOCK OTHER`), so swap
 # moves panes inside Rex and swaps whole windows everywhere else.
 #
-# When Rex has nothing to do in that direction (pane.move at the edge of a
-# window, for instance) the key falls through to AeroSpace, so window
-# movement still works from a lone pane.
+# When Rex has nothing to do in that direction (no pane to the left, or only
+# one pane in the window) the key falls through to AeroSpace, so focus keeps
+# moving into the next window and a lone pane still swaps or moves its window.
+#
+# pane.focus and pane.move report success even with nowhere to go, so the key
+# asks init.lua's pane_neighbor action first.
 #
 # Bound in ~/.config/aerospace/aerospace.toml:
 #   alt-h       = 'exec-and-forget ~/bin/rex-pane.sh focus left'
@@ -38,13 +41,29 @@ aerospace=$(command -v aerospace) || aerospace=/opt/homebrew/bin/aerospace
 # AeroSpace's exec environment has no ~/.local/bin in PATH.
 rex=$(command -v rex) || rex="$HOME/.local/bin/rex"
 [ -x "$rex" ] || rex=""
+jq=$(command -v jq) || jq=/opt/homebrew/bin/jq
 
 if [ -n "$rex" ] && [ "$("$aerospace" list-windows --focused --format '%{app-name}')" = "Rex" ]; then
   rex_action=$action
   # Flip this to $action when Rex gains a directional pane swap.
   [ "$action" = swap ] && rex_action=move
-  if "$rex" -C "${REX_CLIENT:-studio}" do "pane.$rex_action" "direction=$dir" >/dev/null 2>&1; then
-    exit 0
+  # A key press from AeroSpace has no Rex block or session context. Rex ends
+  # the front window's title with the session label ("<title> - <label>"), so
+  # use that to name the session the person is looking at.
+  title=$("$aerospace" list-windows --focused --format '%{window-title}')
+  session=$("$rex" api call session.list 2>/dev/null |
+    "$jq" -r --arg t "$title" \
+      '[.sessions[] | select(.label as $l | $t | endswith(" - " + $l))]
+       | sort_by(.label | length) | last | .session_id // empty')
+  if [ -n "$session" ]; then
+    neighbor=$("$rex" -C "${REX_CLIENT:-studio}" -s "$session" \
+      do pane_neighbor "direction=$dir" --json 2>/dev/null |
+      "$jq" -r '.neighbor // false' 2>/dev/null)
+    if [ "$neighbor" = true ] &&
+       "$rex" -C "${REX_CLIENT:-studio}" -s "$session" \
+         do "pane.$rex_action" "direction=$dir" >/dev/null 2>&1; then
+      exit 0
+    fi
   fi
 fi
 
