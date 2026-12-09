@@ -50,10 +50,10 @@ on-mode-changed = []
 # See: https://nikitabobko.github.io/AeroSpace/guide#on-window-detected-callback
 on-window-detected = [
     # Chat apps: float on V
-    {
-        if = 'test %{app-name} ~= signal || test %{app-name} ~= discord || test %{app-name} ~= messages || test %{app-name} ~= whatsapp',
-        run = ['move-node-to-workspace V', 'layout floating'],
-    },
+    { if = 'test %{app-name} ~= signal , run = ["move-node-to-workspace S", "layout floating"]' },
+    { if = 'test %{app-name} ~= discord, run = ["move-node-to-workspace D", "layout floating"]' },
+    { if = 'test %{app-name} ~= messages , run = ["move-node-to-workspace I", "layout floating"]' },
+    { if = 'test %{app-name} ~= whatsapp',run = ['move-node-to-workspace W', 'layout floating'] },
     { if = 'test %{app-bundle-id} ~= rex', run = ['move-node-to-workspace 1', 'layout tiling'] },
     { if = 'test %{app-bundle-id} ~= insiders', run = ['move-node-to-workspace 2', 'layout tiling'] },
     { if = 'test %{app-bundle-id} ~= brave', run = 'layout tiling' },
