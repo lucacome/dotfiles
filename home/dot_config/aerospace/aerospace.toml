@@ -40,8 +40,8 @@ automatically-unhide-macos-hidden-apps = true
 # This config version is only available since 'config-version = 2'
 # Fallback value (if you omit the key): persistent-workspaces = []
 persistent-workspaces = ["1", "2", "3", "4", "5",
-                         "Z", "X", "C", "V", "B"]
-
+                         "Z", "X", "C", "V", "B",
+                         "S", "W", "D", "I"]
 # A callback that runs every time binding mode changes
 # See: https://nikitabobko.github.io/AeroSpace/guide#binding-modes
 # See: https://nikitabobko.github.io/AeroSpace/commands#mode
@@ -49,11 +49,10 @@ on-mode-changed = []
 
 # See: https://nikitabobko.github.io/AeroSpace/guide#on-window-detected-callback
 on-window-detected = [
-    # Chat apps: float on V
-    { if = 'test %{app-name} ~= signal , run = ["move-node-to-workspace S", "layout floating"]' },
-    { if = 'test %{app-name} ~= discord, run = ["move-node-to-workspace D", "layout floating"]' },
-    { if = 'test %{app-name} ~= messages , run = ["move-node-to-workspace I", "layout floating"]' },
-    { if = 'test %{app-name} ~= whatsapp',run = ['move-node-to-workspace W', 'layout floating'] },
+    { if = 'test %{app-bundle-id} ~= signal' , run = ['move-node-to-workspace --focus-follows-window S', 'layout floating', 'exec-and-forget sleep 0.4; open -g "raycast://extensions/raycast/window-management/almost-maximize"'] },
+    { if = 'test %{app-bundle-id} ~= discord', run = ['move-node-to-workspace --focus-follows-window D', 'layout floating', 'exec-and-forget sleep 0.4; open -g "raycast://extensions/raycast/window-management/almost-maximize"'] },
+    { if = 'test %{app-bundle-id} ~= mobilesms', run = ['move-node-to-workspace --focus-follows-window I', 'layout floating', 'exec-and-forget sleep 0.4; open -g "raycast://extensions/raycast/window-management/almost-maximize"'] },
+    { if = 'test %{app-bundle-id} ~= whatsapp', run = ['move-node-to-workspace --focus-follows-window W', 'layout floating', 'exec-and-forget sleep 0.4; open -g "raycast://extensions/raycast/window-management/almost-maximize"'] },
     { if = 'test %{app-bundle-id} ~= rex', run = ['move-node-to-workspace 1', 'layout tiling'] },
     { if = 'test %{app-bundle-id} ~= insiders', run = ['move-node-to-workspace 2', 'layout tiling'] },
     { if = 'test %{app-bundle-id} ~= brave', run = 'layout tiling' },
@@ -150,6 +149,10 @@ on-window-detected = [
     alt-b = 'workspace B'
     alt-n = 'workspace N'
     alt-m = 'workspace M'
+    alt-s = 'workspace S'
+    alt-w = 'workspace W'
+    alt-d = 'workspace D'
+    alt-i = 'workspace I'
 
     # See: https://nikitabobko.github.io/AeroSpace/commands#move-node-to-workspace
     alt-shift-1 = 'move-node-to-workspace 1'
@@ -194,6 +197,10 @@ on-window-detected = [
     "B" = ['secondary', 'main']
     "N" = ['secondary', 'main']
     "M" = ['secondary', 'main']
+    "S" = ['secondary', 'main']
+    "W" = ['secondary', 'main']
+    "D" = ['secondary', 'main']
+    "I" = ['secondary', 'main']
 
 # 'service' binding mode declaration.
 # See: https://nikitabobko.github.io/AeroSpace/guide#binding-modes
