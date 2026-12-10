@@ -21,6 +21,11 @@ raycast-commands
 .local/share/fonts
 {{ end }}
 
+{{ if and (eq .chezmoi.os "linux") (not .ephemeral) }}
+.config/opencode
+.config/opencode/**
+{{ end }}
+
 {{ if not .personal }}
 .config/ghostty
 .config/ghostty/**

@@ -39,6 +39,7 @@ done
 for f in home/.chezmoiscripts/run_onchange_after_mise.sh.tmpl \
     home/.chezmoiscripts/run_onchange_after_ohmyzsh.sh.tmpl \
     home/.chezmoiscripts/darwin/run_once_after_20-github-auth.sh.tmpl \
+    home/.chezmoiscripts/darwin/run_once_after_install-browse.sh \
     home/.chezmoiscripts/darwin/run_onchange_after_step-bootstrap.sh.tmpl \
     home/.chezmoiscripts/darwin/run_onchange_before_install-packages.sh.tmpl \
     home/.chezmoiscripts/linux/run_onchange_before_install-packages.sh.tmpl \

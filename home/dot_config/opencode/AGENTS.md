@@ -96,3 +96,8 @@ Repo-specific truth belongs in that repo's `AGENTS.md`, not here. Write
 the line the same turn you learn it; fold it into an existing line if it
 is a special case of one. Prune monthly: delete any line whose removal
 would cause no mistake, and any line you have ignored twice.
+
+- Rule: “fix it in this PR” (incl. a review bot's prompt) is not consent to
+  commit or push — that needs an explicit ask, however implied it feels.
+- Taste: when a change has multiple viable implementations, ask the user to
+  pick instead of choosing silently.

@@ -20,4 +20,12 @@ fi
 if command -v atuin >/dev/null 2>&1; then
     atuin gen-completion --shell zsh > .oh-my-zsh/custom/functions/_atuin
 fi
+{{- if .ephemeral }}
+# rtk is an ephemeral-only Linux mise tool; init once so RTK.md exists for
+# the opencode instructions entry. Non-interactive: rtk defaults the
+# settings.json patch prompt to N and prints the manual step.
+if command -v rtk >/dev/null 2>&1 && [ ! -f "$HOME/.claude/RTK.md" ]; then
+    rtk init -g --opencode </dev/null || true
+fi
+{{ end }}
 {{ end }}

@@ -3,7 +3,7 @@
   "instructions": ["~/.claude/RTK.md"],
   "mcp": {
     "servers": {
-{{/* browse is a manually placed Mach-O binary; nothing installs it on Linux */}}
+{{/* browse stays darwin-only: ephemeral Linux containers have no browser */}}
 {{- if eq .chezmoi.os "darwin" }}
       "browse": {
         "type": "local",
@@ -20,7 +20,7 @@
 {{- end }}
       "atuin": {
         "type": "local",
-        "command": ["/opt/homebrew/bin/atuin", "mcp"]
+        "command": ["{{ if eq .chezmoi.os "darwin" }}/opt/homebrew/bin/atuin{{ else }}{{ .chezmoi.homeDir }}/.local/share/mise/shims/atuin{{ end }}", "mcp"]
       }
     }
   },
