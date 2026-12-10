@@ -1,0 +1,69 @@
+{{- /* coder config-ssh hardcodes the invoking binary + home dir; resolve both per machine (same stat pattern as dot_zprofile.tmpl for brew). */ -}}
+{{- $coder := "" -}}
+{{- $found := lookPath "coder" -}}
+{{- if stat "/opt/homebrew/bin/coder" -}}
+{{-   $coder = "/opt/homebrew/bin/coder" -}}
+{{- else if stat "/usr/local/bin/coder" -}}
+{{-   $coder = "/usr/local/bin/coder" -}}
+{{- else if $found -}}
+{{-   $coder = $found -}}
+{{- else -}}
+{{-   $coder = "/opt/homebrew/bin/coder" -}}
+{{- end -}}
+# --- START CODER INCLUDE CODER-REMOTE ---
+# Managed by the Coder extension for VS Code and its forks.
+# Moves back to the top on connect; override options via coder.sshConfig.
+Include "~/Library/Application Support/coder.coder-remote/ssh/*.conf"
+# --- END CODER INCLUDE CODER-REMOTE ---
+
+# ------------START-CODER-----------
+# This section is managed by coder. DO NOT EDIT.
+#
+# You should not hand-edit this section unless you are removing it, all
+# changes will be lost when running "coder config-ssh".
+#
+Host coder.*
+	ConnectTimeout=0
+	StrictHostKeyChecking=no
+	UserKnownHostsFile=/dev/null
+	LogLevel ERROR
+	ProxyCommand {{ $coder }} --global-config "{{ .chezmoi.homeDir }}/Library/Application Support/coderv2" ssh --stdio --ssh-host-prefix coder. %h
+
+Host *.coder
+	ConnectTimeout=0
+	StrictHostKeyChecking=no
+	UserKnownHostsFile=/dev/null
+	LogLevel ERROR
+
+Match host *.coder !exec "{{ $coder }} connect exists %h"
+	ProxyCommand {{ $coder }} --global-config "{{ .chezmoi.homeDir }}/Library/Application Support/coderv2" ssh --stdio --hostname-suffix coder %h
+# ------------END-CODER------------
+
+# Managed by chezmoi. macOS only — see .chezmoiignore.tmpl.
+
+# Dedicated key for GitHub, created and registered by
+# .chezmoiscripts/darwin/run_once_after_20-github-auth.sh.
+Host github.com
+	HostName github.com
+	User git
+	IdentityFile ~/.ssh/id_ed25519_github
+	IdentitiesOnly yes
+
+Host pve
+	User root
+
+Host rpi
+	User root
+
+# Defaults for everything not matched above. Keep this block last: ssh uses the
+# first value it finds for each option, so a wildcard at the top would shadow
+# the per-host settings.
+Host *
+	AddKeysToAgent yes
+	UseKeychain yes
+	ServerAliveInterval 30
+	ServerAliveCountMax 3
+	HashKnownHosts yes
+	ControlMaster auto
+	ControlPath ~/.ssh/sockets/%r@%h-%p
+	ControlPersist 1h
