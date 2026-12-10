@@ -10,8 +10,11 @@ dest="$HOME/.oh-my-zsh"
 if [ -f "$dest/oh-my-zsh.sh" ]; then
     exit 0
 fi
-if [ -e "$dest" ]; then
-    echo "oh-my-zsh: $dest exists without oh-my-zsh.sh; leaving it alone" >&2
-    exit 1
-fi
-git clone --depth 1 https://github.com/ohmyzsh/ohmyzsh.git "$dest"
+# $dest may pre-exist (empty dir, or custom/ from other setup). Clone to a
+# staging dir and merge without clobbering existing files: cp -n keeps
+# anything already there, adding only missing oh-my-zsh files.
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+git clone --depth 1 https://github.com/ohmyzsh/ohmyzsh.git "$tmp/omz"
+mkdir -p "$dest"
+cp -Rn "$tmp/omz/." "$dest/"

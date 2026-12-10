@@ -3,7 +3,11 @@
 set -euo pipefail
 
 # mise.toml hash: {{ include "dot_config/mise/config.toml.tmpl" | sha256sum }}
+# package-lists.toml hash: {{ include "package-lists.toml" | sha256sum }}
 mise install -y
+# Tools installed above live in the shims dir; make them findable in this
+# non-login script context before probing for usage/atuin below.
+export PATH="$HOME/.local/share/mise/shims:$PATH"
 
 mkdir -p .oh-my-zsh/custom/functions
 

@@ -12,11 +12,11 @@
 shell = ["atuin", "eza", "fzf", "oh-my-posh", "zoxide", "zsh"]
 development = ["gh", "git", "git-delta", "git-extras", "hk", "neovim", "ripgrep"]
 gnu = ["coreutils", "findutils", "gawk", "gnu-sed", "gnu-tar", "gnu-units", "grep"]
-utilities = ["age", "bat", "curl", "fd", "gdu", "gnupg", "jq", "jless", "lua", "mole", "pkg-config", "rtk", "step", "tmux", "vim", "wget", "worktrunk"]
+utilities = ["age", "bat", "curl", "fd", "gdu", "gnupg", "jq", "jless", "lua", "mas", "mole", "pkg-config", "rtk", "step", "tmux", "vim", "wget", "worktrunk"]
 
 [darwin.brews.personal]
 desktop = ["felixkratz/formulae/borders", "nowplaying-cli", "switchaudio-osx"]
-system = ["dockutil", "mas", "pinentry-mac", "smartmontools", "tailscale"]
+system = ["dockutil", "pinentry-mac", "smartmontools", "tailscale"]
 
 [darwin.casks.shared]
 utilities = []

@@ -2,6 +2,13 @@
 
 set -eufo pipefail
 
+# dockutil is installed only on personal Macs (package-lists.toml); skip
+# Dock tweaks elsewhere instead of failing the apply.
+if ! command -v dockutil >/dev/null 2>&1; then
+    echo "configure-dock: dockutil not installed (personal-only); skipping" >&2
+    exit 0
+fi
+
 trap 'killall Dock' EXIT
 
 declare -a remove_labels=(

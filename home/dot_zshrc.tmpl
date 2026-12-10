@@ -56,10 +56,16 @@ source $ZSH/oh-my-zsh.sh
 source ${HOME}/.aliases
 
 export HISTFILE="$HOME/.zsh_history"
-# 10k entries: zsh parses the whole file at every shell start and tmux opens
-# shells constantly. Atuin keeps the long-term history.
+# 10k entries when atuin keeps the long-term history (zsh parses the whole
+# file at every shell start); larger without atuin so saved history is not
+# truncated to 10k on machines that rely on ~/.zsh_history alone.
+{{- if lookPath "atuin" }}
 export HISTSIZE=10000
 export SAVEHIST=10000
+{{- else }}
+export HISTSIZE=200000
+export SAVEHIST=200000
+{{- end }}
 
 setopt autocd
 setopt autopushd

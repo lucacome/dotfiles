@@ -111,7 +111,7 @@ nothing secret in `[data]`.
 
 `~/.zshenv` sets `PATH` and locale only, so non-interactive shells (ssh, cron,
 scripts) get the same environment. `~/.zshrc` holds everything interactive:
-oh-my-zsh plugins, 10k-entry shared history (atuin keeps the long term), `autocd`/`autopushd`,
+oh-my-zsh plugins, history capped at 10k when atuin is present (atuin keeps the long term) and 200k otherwise, `autocd`/`autopushd`,
 `Ctrl+Space` to accept an autosuggestion, fzf defaults, `cdg`, and on macOS the
 `sshl` wrapper that renews the step-issued SSH certificate before connecting.
 `~/.zprofile` loads Homebrew (`HOMEBREW_NO_ANALYTICS`, prefers Homebrew curl).
@@ -204,7 +204,7 @@ home/                          # chezmoi source state (see .chezmoiroot)
 ├── .chezmoiignore.tmpl        # per-OS / per-profile exclusions
 ├── .chezmoiscripts/
 │   ├── run_onchange_after_mise.sh.tmpl
-│   ├── run_onchange_after_ohmyzsh.sh.tmpl  # clone/pull oh-my-zsh
+│   ├── run_onchange_after_ohmyzsh.sh.tmpl  # clone oh-my-zsh if missing
 │   ├── darwin/                # brew bundle, defaults, dock, github auth, step CA
 │   └── linux/                 # apt packages, chsh
 ├── bin/                       # rex-pane.sh

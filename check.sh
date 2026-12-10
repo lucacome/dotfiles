@@ -23,6 +23,7 @@ check() {
 # sh -n for POSIX scripts; bash -n for files declaring bash (dash on Linux
 # rejects bash arrays, so sh -n fails CI on valid bash).
 for f in .pre-source-bootstrap.sh \
+         .install-mise.sh \
          home/bin/executable_rex-pane.sh; do
     if [ -f "$f" ]; then
         check "sh -n $f" sh -n "$f"
