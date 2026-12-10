@@ -21,8 +21,9 @@ source under `~/.local/share/chezmoi/home/` and then apply.
   `chezmoi managed` lists every managed target. If a path is not listed,
   it is not managed — edit it directly.
 - Naming under `home/` (the source state): `dot_` → `.`,
-  `private_` → mode 0600, `executable_` → mode 0755, `.tmpl` → rendered
-  template. Don't strip or invent these prefixes.
+  `private_` → 0600 (files) / 0700 (dirs), `executable_` → mode
+  0755, `.tmpl` → rendered template. Don't strip or invent
+  these prefixes.
 - `~/.local/share/chezmoi/AGENTS.md` (repo root) is repo-only guidance
   and is never applied to `$HOME`; don't edit it for global rules.
 

@@ -3,21 +3,24 @@
   "instructions": ["~/.claude/RTK.md"],
   "mcp": {
     "servers": {
-      "atuin": {
-        "type": "local",
-        "command": ["/opt/homebrew/bin/atuin", "mcp"]
-      },
+{{/* browse is a manually placed Mach-O binary; nothing installs it on Linux */}}
+{{- if eq .chezmoi.os "darwin" }}
       "browse": {
         "type": "local",
         "command": [
-          "/Users/luca/.local/bin/browse",
+          "{{ .chezmoi.homeDir }}/.local/bin/browse",
           "mcp"
         ],
-        "cwd": "/Users/luca",
+        "cwd": "{{ .chezmoi.homeDir }}",
         "pool": true,
         "environment": {
           "OPENCODE_BROWSER_RUNTIME": "auto-update"
         }
+      },
+{{- end }}
+      "atuin": {
+        "type": "local",
+        "command": ["/opt/homebrew/bin/atuin", "mcp"]
       }
     }
   },
@@ -137,7 +140,9 @@
     { "action": "shell", "resource": "*service.json*", "effect": "deny" },
     { "action": "shell", "resource": "*/.config/chezmoi*", "effect": "deny" },
     { "action": "shell", "resource": "*netrc*", "effect": "deny" },
-    { "action": "shell", "resource": "*.env*", "effect": "deny" },
-    { "action": "shell", "resource": "*.env.example*", "effect": "allow" }
+    { "action": "shell", "resource": "*.env*", "effect": "deny" }
+    // No shell allow for .env.example: a trailing-* allow after this deny
+    // would also match multi-file commands like `cat .env .env.example`.
+    // The read tool above still allows *.env.example.
   ]
 }

@@ -9,7 +9,8 @@ Guidance for coding agents working in this chezmoi repository
   the repo root (`README.md`, `AGENTS.md`, `.editorconfig`,
   `.pre-source-bootstrap.sh`) are never applied to `$HOME`.
 - Files under `home/` map to `$HOME` through chezmoi's naming rules:
-  `dot_` → `.`, `private_` → mode 0600, `executable_` → mode 0755,
+  `dot_` → `.`, `private_` → 0600 (files) / 0700 (dirs),
+  `executable_` → mode 0755,
   `empty_` → empty file, `.tmpl` → rendered as a Go template. Do not strip or
   invent these prefixes.
 - Machine- and OS-specific behaviour lives in templates
