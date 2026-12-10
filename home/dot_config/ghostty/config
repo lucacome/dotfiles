@@ -1,4 +1,5 @@
 copy-on-select = clipboard
+clipboard-write = deny # no programmatic OSC 52/5522 writes (incl. via tmux passthrough); user copy unaffected
 font-size = 12
 shell-integration-features = ssh-env,ssh-terminfo,title
 window-inherit-working-directory = false

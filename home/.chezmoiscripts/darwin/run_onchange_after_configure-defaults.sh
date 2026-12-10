@@ -55,5 +55,5 @@ defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 64 "<dic
 # Remote Login stays on for certificate/key SSH (sshl), but password and
 # root login are off. The drop-in is included first by the default
 # sshd_config, and sshd takes the first obtained value.
-printf '%s\n' 'PasswordAuthentication no' 'PermitRootLogin no' | sudo tee /etc/ssh/sshd_config.d/100-key-only.conf >/dev/null
+printf '%s\n' 'PasswordAuthentication no' 'KbdInteractiveAuthentication no' 'PermitRootLogin no' | sudo tee /etc/ssh/sshd_config.d/100-key-only.conf >/dev/null
 sudo systemsetup -setremotelogin on
