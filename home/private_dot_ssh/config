@@ -1,3 +1,32 @@
+# --- START CODER INCLUDE CODER-REMOTE ---
+# Managed by the Coder extension for VS Code and its forks.
+# Moves back to the top on connect; override options via coder.sshConfig.
+Include "~/Library/Application Support/coder.coder-remote/ssh/*.conf"
+# --- END CODER INCLUDE CODER-REMOTE ---
+
+# ------------START-CODER-----------
+# This section is managed by coder. DO NOT EDIT.
+#
+# You should not hand-edit this section unless you are removing it, all
+# changes will be lost when running "coder config-ssh".
+#
+Host coder.*
+	ConnectTimeout=0
+	StrictHostKeyChecking=no
+	UserKnownHostsFile=/dev/null
+	LogLevel ERROR
+	ProxyCommand /opt/homebrew/bin/coder --global-config "/Users/luca/Library/Application Support/coderv2" ssh --stdio --ssh-host-prefix coder. %h
+
+Host *.coder
+	ConnectTimeout=0
+	StrictHostKeyChecking=no
+	UserKnownHostsFile=/dev/null
+	LogLevel ERROR
+
+Match host *.coder !exec "/opt/homebrew/bin/coder connect exists %h"
+	ProxyCommand /opt/homebrew/bin/coder --global-config "/Users/luca/Library/Application Support/coderv2" ssh --stdio --hostname-suffix coder %h
+# ------------END-CODER------------
+
 # Managed by chezmoi. macOS only — see .chezmoiignore.tmpl.
 
 # Dedicated key for GitHub, created and registered by
