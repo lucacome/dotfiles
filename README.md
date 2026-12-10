@@ -184,8 +184,8 @@ config changes, regenerates zsh completions, and on ephemeral Linux
 initializes RTK (`rtk init -g --opencode` creates `~/.claude/RTK.md` and the
 OpenCode plugin) when either output is missing, and installs Context7's
 `find-docs` skill (`npx skills add upstash/context7 --skill find-docs --global -y`) when
-missing — ephemeral containers use the `ctx7` CLI skill instead of the
-Context7 MCP server (excluded in `opencode.jsonc.tmpl` when ephemeral).
+missing — ephemeral Linux containers use the `ctx7` CLI skill instead of the
+Context7 MCP server (excluded in `opencode.jsonc.tmpl` on ephemeral Linux).
 
 ### Aliases
 

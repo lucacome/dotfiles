@@ -22,8 +22,8 @@
         "type": "local",
         "command": ["{{ if eq .chezmoi.os "darwin" }}/opt/homebrew/bin/atuin{{ else }}{{ .chezmoi.homeDir }}/.local/share/mise/shims/atuin{{ end }}", "mcp"]
       }
-{{- if not .ephemeral }}
-{{/* context7 MCP stays out of ephemeral containers: per-container OAuth is not worth it; they use the ctx7 CLI find-docs skill instead (installed by run_onchange_after_mise). Comma leads the entry so excluding it leaves no trailing comma. */}}
+{{- if not (and .ephemeral (eq .chezmoi.os "linux")) }}
+{{/* context7 MCP stays out of ephemeral Linux containers: per-container OAuth is not worth it; they use the ctx7 CLI find-docs skill instead (installed by run_onchange_after_mise). The Linux scope matches that installer's condition, so ephemeral hosts on other OSes keep MCP. Comma leads the entry so excluding it leaves no trailing comma. */}}
       ,
       "context7": {
         "type": "remote",
