@@ -8,6 +8,12 @@ mise install -y
 mkdir -p .oh-my-zsh/custom/functions
 
 {{- if eq .chezmoi.os "linux" }}
-usage --completions zsh > .oh-my-zsh/custom/functions/_usage
-atuin gen-completion --shell zsh > .oh-my-zsh/custom/functions/_atuin
+# usage/atuin are personal-only Linux mise tools; skip completions when absent
+# (non-personal machines) rather than failing under set -e.
+if command -v usage >/dev/null 2>&1; then
+    usage --completions zsh > .oh-my-zsh/custom/functions/_usage
+fi
+if command -v atuin >/dev/null 2>&1; then
+    atuin gen-completion --shell zsh > .oh-my-zsh/custom/functions/_atuin
+fi
 {{ end }}

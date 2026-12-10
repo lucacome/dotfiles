@@ -2,15 +2,35 @@
 
 set -eu
 
-# Root (rpi/pve already run as root) needs no sudo; a desktop user does.
-if [ "$(id -u)" -eq 0 ]; then
-    SUDO=""
-elif command -v sudo >/dev/null 2>&1; then
+# Root (rpi/pve already run as root) needs no sudo; a desktop user does —
+# but only when a system install/link is actually needed. If mise+bws are
+# already present, a non-root user without sudo must not abort here.
+SUDO=""
+if [ "$(id -u)" -ne 0 ] && command -v sudo >/dev/null 2>&1; then
     SUDO="sudo "
-else
-    echo "need root or sudo to install mise" >&2
-    exit 1
 fi
+
+require_sudo() {
+    if [ "$(id -u)" -ne 0 ] && [ -z "$SUDO" ]; then
+        echo "need root or sudo to $1" >&2
+        exit 1
+    fi
+}
+
+# Darwin only: ensure brew is on PATH before any brew use (mise install or
+# the bws link below), even when mise already exists.
+ensure_brew() {
+    if ! type brew >/dev/null 2>&1; then
+        /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+    fi
+    if ! type brew >/dev/null 2>&1; then
+        if [ -x /opt/homebrew/bin/brew ]; then
+            eval "$(/opt/homebrew/bin/brew shellenv)"
+        elif [ -x /usr/local/bin/brew ]; then
+            eval "$(/usr/local/bin/brew shellenv)"
+        fi
+    fi
+}
 
 # mise is needed before the source state is read. bws is needed by the secret
 # templates, so install it here and put it on PATH for this chezmoi process:
@@ -18,17 +38,11 @@ fi
 if ! type mise >/dev/null 2>&1; then
 case "$(uname -s)" in
 Darwin)
-    if ! type brew >/dev/null 2>&1; then
-        /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-    fi
-    if [ -x /opt/homebrew/bin/brew ]; then
-        eval "$(/opt/homebrew/bin/brew shellenv)"
-    elif [ -x /usr/local/bin/brew ]; then
-        eval "$(/usr/local/bin/brew shellenv)"
-    fi
+    ensure_brew
     brew install mise
     ;;
 Linux)
+    require_sudo "install mise"
     ${SUDO}apt-get update -y && ${SUDO}apt-get install -y curl git
     ${SUDO}install -dm 755 /etc/apt/keyrings
     curl -fSs https://mise.jdx.dev/gpg-key.pub | ${SUDO}tee /etc/apt/keyrings/mise-archive-keyring.asc 1>/dev/null
@@ -52,9 +66,11 @@ if ! command -v bws >/dev/null 2>&1 || ! bws --version >/dev/null 2>&1; then
     bws_path=$(mise which bws)
     case "$(uname -s)" in
     Darwin)
+        ensure_brew
         ln -sf "$bws_path" "$(brew --prefix)/bin/bws"
         ;;
     Linux)
+        require_sudo "link bws into /usr/local/bin"
         ${SUDO}ln -sf "$bws_path" /usr/local/bin/bws
         ;;
     esac

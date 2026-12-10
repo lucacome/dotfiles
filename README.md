@@ -40,8 +40,11 @@ These flags feed `[data]` (`docker`, `ephemeral`, `headless`, `personal`,
 `osid`) and drive both the templates and `.chezmoiignore.tmpl` — personal-only
 files (`.ssh`, ghostty, tmux config, psql) and OS-specific trees are skipped per
 machine. `headless` additionally skips GUI configs (ghostty, karabiner,
-aerospace, stablebar, borders, rex, raycast commands); `docker` is true
-inside containers/codespaces.
+aerospace, stablebar, borders, rex, raycast commands); `docker` is true only
+in the environments the template detects — Codespaces/remote containers
+(`CODESPACES`/`REMOTE_CONTAINERS_IPC` set), `vagrant`/`vscode` usernames, or
+Linux with `/.dockerenv` present. Unrecognized containers without
+`/.dockerenv` leave `docker=false`.
 
 ## Secrets
 
@@ -121,8 +124,8 @@ oh-my-zsh plugins, 10k-entry shared history (atuin keeps the long term), `autocd
 
 ### Git
 
-`~/.config/git/config` is templated: SSH commit signing with
-`id_ed25519_github`, delta as pager and diff filter, rebase-on-pull, `zdiff3`
+`~/.config/git/config` is templated: SSH commit signing with the separate
+`id_ed25519_github_signing` key (see below), delta as pager and diff filter, rebase-on-pull, `zdiff3`
 conflicts, rerere, `gh` as credential helper on macOS, and `hk` commit
 hooks. Note `git maintenance` is scoped to this repo.
 
@@ -134,10 +137,12 @@ failure so the one-shot script retries next apply (note: ssh exits 1 even
 on successful GitHub auth, so the script greps captured output rather than
 piping under `pipefail`).
 
-Git commit signing uses a separate key, `~/.ssh/id_ed25519_github_signing`,
-referenced by `user.signingkey` in `~/.config/git/config`. It is **not**
-created by any script — copy it manually to each new personal machine
-(TODO: fetch it from Bitwarden (bw) instead of BWS so it can be rendered by
+Git commit signing uses a separate key: `user.signingkey` in
+`~/.config/git/config` points to `~/.ssh/id_ed25519_github_signing.pub`.
+Git signs with the matching private key, `~/.ssh/id_ed25519_github_signing`,
+and uses the `.pub` file for verification (`ssh-keygen` generates both).
+Neither is created by any script — copy both manually to each new personal
+machine (TODO: fetch it from Bitwarden (bw) instead of BWS so it can be rendered by
 template; not decided yet — don't re-flag as missing).
 
 Re-run after rotating the key:
@@ -222,8 +227,10 @@ home/                          # chezmoi source state (see .chezmoiroot)
     └── tmux/                  # tmux.conf (tpm plugins)
 ```
 
-Local checks before committing: `./check.sh` (script syntax + JSON/TOML
-validation). Template rendering is verified with `chezmoi diff >/dev/null` after any
+Local checks before committing: `./check.sh` (syntax-checks the scripts it
+lists; validates the listed JSON/TOML only when python3 with tomllib/tomli is
+present, otherwise warns/skips — a pass covers only those listed files).
+Template rendering is verified with `chezmoi diff >/dev/null` after any
 `.tmpl` change (see AGENTS.md).
 
 See [AGENTS.md](AGENTS.md) for the editing workflow, chezmoi naming rules, and

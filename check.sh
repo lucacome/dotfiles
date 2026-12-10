@@ -1,7 +1,10 @@
 #!/bin/sh
-# Local checks only (audit finding 14): syntax-check scripts and validate
-# JSON. Run before committing. chezmoi diff is intentionally NOT run here —
-# it can print secret-adjacent template output; run it yourself when needed.
+# Local checks only (audit finding 14): syntax-check the scripts listed
+# below; validate the listed JSON/TOML only when python3 (+ tomllib/tomli)
+# is available (otherwise warn/skip). A pass covers only those listed files
+# and conditions — not every script/template in the repo. Run before
+# committing. chezmoi diff is intentionally NOT run here — it can print
+# secret-adjacent template output; run it yourself when needed.
 set -eu
 
 cd "$(dirname "$0")"
@@ -17,12 +20,16 @@ check() {
     fi
 }
 
-# sh -n for POSIX scripts; bash -n for the two with bash arrays
-# (dash on Linux rejects arrays, so sh -n fails CI on valid bash).
+# sh -n for POSIX scripts; bash -n for files declaring bash (dash on Linux
+# rejects bash arrays, so sh -n fails CI on valid bash).
 for f in .install-mise.sh \
-         home/.chezmoiscripts/darwin/run_onchange_after_configure-defaults.sh \
          home/bin/executable_rex-pane.sh; do
-    [ -f "$f" ] && check "sh -n $f" sh -n "$f"
+    if [ -f "$f" ]; then
+        check "sh -n $f" sh -n "$f"
+    else
+        echo "FAIL missing $f"
+        fail=1
+    fi
 done
 
 # Note: run_onchange_after_chsh.sh.tmpl is excluded — its Go template
@@ -35,15 +42,26 @@ for f in home/.chezmoiscripts/run_onchange_after_mise.sh.tmpl \
          home/.chezmoiscripts/darwin/run_onchange_before_install-packages.sh.tmpl \
          home/.chezmoiscripts/linux/run_onchange_before_install-packages.sh.tmpl \
          home/.chezmoiscripts/darwin/run_onchange_after_configure-dock.sh \
+         home/.chezmoiscripts/darwin/run_onchange_after_configure-defaults.sh \
          home/dot_config/borders/executable_bordersrc; do
-    [ -f "$f" ] && check "bash -n $f" bash -n "$f"
+    if [ -f "$f" ]; then
+        check "bash -n $f" bash -n "$f"
+    else
+        echo "FAIL missing $f"
+        fail=1
+    fi
 done
 
 if command -v python3 >/dev/null 2>&1; then
     for f in home/dot_config/stablebar/config.json \
              home/dot_config/private_karabiner/private_karabiner.json \
              home/dot_config/oh-my-posh/shell_theme.omp.json; do
-        [ -f "$f" ] && check "json $f" python3 -m json.tool "$f"
+        if [ -f "$f" ]; then
+            check "json $f" python3 -m json.tool "$f"
+        else
+            echo "FAIL missing $f"
+            fail=1
+        fi
     done
     # tomllib is 3.11+; fall back to tomli, else skip with a warning
     # rather than failing valid TOML on older Pythons.
@@ -55,13 +73,15 @@ tomllib.load(open(sys.argv[1],'rb'))" home/package-lists.toml
     else
         echo "warn toml home/package-lists.toml skipped: no tomllib/tomli (need Python 3.11+ or tomli)"
     fi
+else
+    echo "warn JSON/TOML checks skipped: python3 not found"
 fi
 
 # templates must at least not contain obvious breakage; full render needs
 # BWS + local tools, so only check our own templates parse as text here.
 echo
 if [ "$fail" -eq 0 ]; then
-    echo "all checks passed"
+    echo "all listed checks passed"
 else
     echo "some checks FAILED"
 fi
