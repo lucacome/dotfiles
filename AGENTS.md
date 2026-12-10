@@ -33,7 +33,7 @@ Validate before committing:
 ```sh
 ./check.sh                   # listed scripts' syntax + conditional listed JSON/TOML (fast, no secrets; JSON needs python3, TOML also tomllib/tomli)
 chezmoi diff >/dev/null      # renders every template; exit 0 = renders (never print output: may include secret-backed values)
-chezmoi apply --dry-run --verbose
+chezmoi apply --dry-run --verbose >/dev/null
 chezmoi execute-template '{{ .personal }}'   # evaluate a template expression
 chezmoi doctor
 ```
@@ -122,11 +122,12 @@ ordering key.
   (`-` immediately followed by `/` breaks the lexer), and string
   concatenation (Go templates have no `+` — use `printf`).
 - `git config` changes: `chezmoi apply ~/.config/git/config` then
-  `git config --global --list --show-origin` to confirm the merge.
+  `git config --global --get user.signingkey` to confirm the merge (a full
+  `--list` would print the Bitwarden-backed `user.email`).
 - The mise script emits zsh completions; re-run apply if completions look
   stale.
 - There is no test suite beyond `./check.sh`. Treat `./check.sh` +
-  template render tests + `chezmoi diff >/dev/null` + `chezmoi apply --dry-run` as the
+  template render tests + `chezmoi diff >/dev/null` + `chezmoi apply --dry-run >/dev/null` as the
   checks, and mention in the commit message what was verified on which OS.
 
 ## Style

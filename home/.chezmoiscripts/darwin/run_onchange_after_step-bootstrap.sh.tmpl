@@ -3,7 +3,9 @@
 set -eufo pipefail
 
 # The CA URL lives in Bitwarden Secrets Manager and never enters the repo.
-CA_URL="{{ (bitwardenSecrets "2a473799-7775-43a4-9107-b511001e3733" .accessToken).value | trim }}"
+# Rendered base64-encoded and decoded here so the secret's own characters are
+# never parsed by bash (a crafted value must not break out of the assignment).
+CA_URL="$(printf %s '{{ (bitwardenSecrets "2a473799-7775-43a4-9107-b511001e3733" .accessToken).value | trim | b64enc }}' | base64 -d)"
 # Root CA fingerprint: public, safe to commit. Replace with `step certificate
 # fingerprint /etc/step-ca/certs/root_ca.crt` from the CA host.
 CA_FP="17777a7e865eb4225be5d2e8ca9913c91b0474e84351f4c5d92b20ee09f86ab9"

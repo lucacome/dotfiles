@@ -116,7 +116,9 @@ if command -v wt >/dev/null 2>&1; then eval "$(command wt config shell init zsh)
 # The email is resolved from Bitwarden Secrets Manager at apply time, so this
 # file holds it in plaintext — it is an address, not a credential. Set
 # SSH_PRINCIPAL to override the remote account name.
-_ssh_cert_email={{ (bitwardenSecrets "53f6906c-6bef-4633-9a5e-b5110033e5b8" .accessToken).value | trim | quote }}
+# Base64-encoded at render time: shell double-quoting would leave $(...) and
+# backticks in the secret value live at every shell startup.
+_ssh_cert_email="$(printf %s '{{ (bitwardenSecrets "53f6906c-6bef-4633-9a5e-b5110033e5b8" .accessToken).value | trim | b64enc }}' | base64 -d)"
 _ssh_cert_provisioner=pocketid
 
 # True when a non-expired SSH certificate is loaded in the agent. SSH certs
