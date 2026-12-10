@@ -57,11 +57,17 @@ source ${HOME}/.aliases
 
 export HISTFILE="$HOME/.zsh_history"
 # 10k entries when atuin keeps the long-term history (zsh parses the whole
-# file at every shell start); larger without atuin so saved history is not
-# truncated to 10k on machines that rely on ~/.zsh_history alone.
-{{- if lookPath "atuin" }}
-export HISTSIZE=10000
-export SAVEHIST=10000
+# file at every shell start); larger when atuin will not run — including
+# ephemeral machines, where the init block below is skipped — so saved
+# history is not truncated to 10k on machines relying on ~/.zsh_history.
+{{- if not .ephemeral }}
+if command -v atuin >/dev/null 2>&1; then
+  export HISTSIZE=10000
+  export SAVEHIST=10000
+else
+  export HISTSIZE=200000
+  export SAVEHIST=200000
+fi
 {{- else }}
 export HISTSIZE=200000
 export SAVEHIST=200000

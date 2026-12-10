@@ -11,10 +11,22 @@ if [ -f "$dest/oh-my-zsh.sh" ]; then
     exit 0
 fi
 # $dest may pre-exist (empty dir, or custom/ from other setup). Clone to a
-# staging dir and merge without clobbering existing files: cp -n keeps
-# anything already there, adding only missing oh-my-zsh files.
+# staging dir and merge without clobbering: cp -n keeps anything already
+# there. GNU cp -n exits non-zero when it skips files (BSD cp does not),
+# so on Linux a skip would abort under set -e — tolerate exactly that
+# failure class, not real copy errors. oh-my-zsh.sh is copied LAST: the
+# [ -f ] guard above then only passes after a fully successful merge, so
+# a failed/interrupted merge stays retryable (run_onchange re-runs).
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 git clone --depth 1 https://github.com/ohmyzsh/ohmyzsh.git "$tmp/omz"
 mkdir -p "$dest"
-cp -Rn "$tmp/omz/." "$dest/"
+cp_err=$(cp -Rn "$tmp/omz/." "$dest/" 2>&1 >/dev/null) || {
+    # GNU cp reports skipped (existing) files as errors; other failures
+    # (permissions, missing source) still abort the script.
+    case "$cp_err" in
+        *"' not overwriting"*|*"will not overwrite"*) ;;
+        *) printf '%s\n' "$cp_err" >&2; exit 1 ;;
+    esac
+}
+cp -n "$tmp/omz/oh-my-zsh.sh" "$dest/oh-my-zsh.sh"
