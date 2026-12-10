@@ -17,11 +17,11 @@ check() {
     fi
 }
 
+# sh -n for POSIX scripts; bash -n for the two with bash arrays
+# (dash on Linux rejects arrays, so sh -n fails CI on valid bash).
 for f in .install-mise.sh \
          home/.chezmoiscripts/darwin/run_onchange_after_configure-defaults.sh \
-         home/.chezmoiscripts/darwin/run_onchange_after_configure-dock.sh \
-         home/bin/executable_rex-pane.sh \
-         home/dot_config/borders/executable_bordersrc; do
+         home/bin/executable_rex-pane.sh; do
     [ -f "$f" ] && check "sh -n $f" sh -n "$f"
 done
 
@@ -33,7 +33,9 @@ for f in home/.chezmoiscripts/run_onchange_after_mise.sh.tmpl \
          home/.chezmoiscripts/darwin/run_once_after_20-github-auth.sh.tmpl \
          home/.chezmoiscripts/darwin/run_onchange_after_step-bootstrap.sh.tmpl \
          home/.chezmoiscripts/darwin/run_onchange_before_install-packages.sh.tmpl \
-         home/.chezmoiscripts/linux/run_onchange_before_install-packages.sh.tmpl; do
+         home/.chezmoiscripts/linux/run_onchange_before_install-packages.sh.tmpl \
+         home/.chezmoiscripts/darwin/run_onchange_after_configure-dock.sh \
+         home/dot_config/borders/executable_bordersrc; do
     [ -f "$f" ] && check "bash -n $f" bash -n "$f"
 done
 

@@ -34,6 +34,19 @@ jobs:
       - name: Template render tests
         run: |
           set -eu
+          # Standalone execute-template has no [data]; give it a minimal
+          # fake config so templates referencing .personal/.headless/etc.
+          # render. Values are dummy (no secrets involved).
+          mkdir -p "$RUNNER_TEMP/chezmoi"
+          cat > "$RUNNER_TEMP/chezmoi/chezmoi.toml" <<'EOF'
+          [data]
+              personal = true
+              ephemeral = false
+              headless = false
+              docker = false
+              osid = "linux-debian"
+          EOF
+          export CHEZMOI_CONFIG="$RUNNER_TEMP/chezmoi/chezmoi.toml"
           for f in $(git ls-files '*.tmpl'); do
             # Skipped in CI (no BWS token / no TTY there):
             # - .chezmoi.toml.tmpl: promptStringOnce only exists during
