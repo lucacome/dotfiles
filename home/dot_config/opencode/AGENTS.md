@@ -101,3 +101,5 @@ would cause no mistake, and any line you have ignored twice.
   commit or push — that needs an explicit ask, however implied it feels.
 - Taste: when a change has multiple viable implementations, ask the user to
   pick instead of choosing silently.
+- Taste: when changes are finished but uncommitted, end by suggesting a
+  commit message for them.

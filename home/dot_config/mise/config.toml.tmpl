@@ -7,6 +7,13 @@
 {{ $name }} = {{ $value | quote }}
 {{- end }}
 {{- end }}
+{{- if eq .chezmoi.os "linux" }}
+{{- range $group, $names := $pkg.linux.mise.shared }}
+{{- range $names }}
+{{ . }} = "latest"
+{{- end }}
+{{- end }}
+{{- end }}
 {{- if and (eq .chezmoi.os "linux") .personal }}
 {{- range $group, $names := $pkg.linux.mise.personal }}
 {{- range $names }}

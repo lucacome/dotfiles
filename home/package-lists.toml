@@ -36,11 +36,14 @@ utilities = ["bat", "fd-find", "jq", "openssh-server", "units"]
 # Personal machines on Linux are headless (rpi, pve); keep empty until needed.
 utilities = []
 
+[linux.mise.shared]
+# Rendered into dot_config/mise/config.toml.tmpl on every linux machine.
+shell = ["atuin", "eza", "oh-my-posh", "usage", "zoxide"]
+
 [linux.mise.personal]
 # Rendered into dot_config/mise/config.toml.tmpl on linux personal machines
 # only. shared mise tools (bitwarden*) live below and apply everywhere.
 development = ["neovim"]
-shell = ["atuin", "eza", "oh-my-posh", "usage", "zoxide"]
 utilities = ["age"]
 
 [linux.mise.ephemeral]
@@ -48,7 +51,6 @@ utilities = ["age"]
 # .ephemeral is set, regardless of .personal. No browse here — containers
 # have no browser for the extension to attach to.
 development = ["node", "opencode"]
-shell = ["atuin"]
 utilities = ["rtk"]
 
 [mise.shared]

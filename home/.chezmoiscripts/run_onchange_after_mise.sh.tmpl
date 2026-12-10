@@ -12,8 +12,8 @@ export PATH="$HOME/.local/share/mise/shims:$PATH"
 mkdir -p .oh-my-zsh/custom/functions
 
 {{- if eq .chezmoi.os "linux" }}
-# usage/atuin are personal-only Linux mise tools; skip completions when absent
-# (non-personal machines) rather than failing under set -e.
+# usage/atuin are Linux mise tools; skip completions if absent rather
+# than failing under set -e.
 if command -v usage >/dev/null 2>&1; then
     usage --completions zsh > .oh-my-zsh/custom/functions/_usage
 fi
