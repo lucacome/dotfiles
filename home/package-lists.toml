@@ -10,8 +10,8 @@
 
 [darwin.brews.shared]
 shell = ["atuin", "eza", "fzf", "oh-my-posh", "zoxide", "zsh"]
-development = ["gh", "git", "git-delta", "git-extras", "hk", "neovim", "ripgrep"]
-gnu = ["coreutils", "findutils", "gawk", "gnu-sed", "gnu-tar", "gnu-units", "grep"]
+development = ["gh", "git", "git-delta", "git-extras", "hk", "neovim", "node", "ripgrep"]
+gnu = ["coreutils", "findutils", "gawk", "gnu-sed", "gnu-tar", "gnu-time", "gnu-units", "grep"]
 utilities = ["age", "bat", "curl", "fd", "gdu", "gnupg", "jq", "jless", "lua", "mas", "mole", "pkg-config", "rtk", "step", "tmux", "vim", "wget", "worktrunk"]
 
 [darwin.brews.personal]
@@ -36,12 +36,22 @@ utilities = ["bat", "fd-find", "jq", "openssh-server", "units"]
 # Personal machines on Linux are headless (rpi, pve); keep empty until needed.
 utilities = []
 
+[linux.mise.shared]
+# Rendered into dot_config/mise/config.toml.tmpl on every linux machine.
+shell = ["atuin", "eza", "oh-my-posh", "usage", "zoxide"]
+
 [linux.mise.personal]
 # Rendered into dot_config/mise/config.toml.tmpl on linux personal machines
 # only. shared mise tools (bitwarden*) live below and apply everywhere.
 development = ["neovim"]
-shell = ["atuin", "eza", "oh-my-posh", "usage", "zoxide"]
 utilities = ["age"]
+
+[linux.mise.ephemeral]
+# Ephemeral Linux only (dev containers): rendered into mise config when
+# .ephemeral is set, regardless of .personal. No browse here — containers
+# have no browser for the extension to attach to.
+development = ["node", "opencode"]
+utilities = ["rtk"]
 
 [mise.shared]
 bitwarden = "latest"

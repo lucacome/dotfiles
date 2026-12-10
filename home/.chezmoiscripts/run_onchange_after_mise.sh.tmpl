@@ -12,12 +12,24 @@ export PATH="$HOME/.local/share/mise/shims:$PATH"
 mkdir -p .oh-my-zsh/custom/functions
 
 {{- if eq .chezmoi.os "linux" }}
-# usage/atuin are personal-only Linux mise tools; skip completions when absent
-# (non-personal machines) rather than failing under set -e.
+# usage/atuin are Linux mise tools; skip completions if absent rather
+# than failing under set -e.
 if command -v usage >/dev/null 2>&1; then
     usage --completions zsh > .oh-my-zsh/custom/functions/_usage
 fi
 if command -v atuin >/dev/null 2>&1; then
     atuin gen-completion --shell zsh > .oh-my-zsh/custom/functions/_atuin
 fi
+{{- if .ephemeral }}
+# rtk is an ephemeral-only Linux mise tool; init once so both outputs
+# exist (RTK.md for the opencode instructions entry, the opencode plugin).
+# Non-interactive: rtk defaults the settings.json patch prompt to N and
+# prints the manual step.
+if command -v rtk >/dev/null 2>&1 && { [ ! -f "$HOME/.claude/RTK.md" ] || [ ! -f "$HOME/.config/opencode/plugins/rtk.ts" ]; }; then
+    if ! rtk init -g --opencode </dev/null; then
+        echo "rtk init failed; retrying on next apply" >&2
+        exit 1
+    fi
+fi
+{{ end }}
 {{ end }}

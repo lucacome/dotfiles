@@ -88,11 +88,13 @@ nothing secret in `[data]`.
   of Bitwarden (Touch ID) via `mas`.
 - **Linux** (Debian, Raspbian, Ubuntu): the apt list in `[linux.apt]` in the
   same `package-lists.toml`.
-- **mise** (`~/.config/mise/config.toml.tmpl`, rendered from
-  `[mise.shared]` + `[linux.mise.personal]` in `package-lists.toml`):
-  `bitwarden`, `bitwarden-secrets-manager` everywhere; Linux personal
-  machines also get `age`, `atuin`, `eza`, `neovim`, `oh-my-posh`, `usage`,
-  `zoxide`.
+- **mise** (`~/.config/mise/config.toml.tmpl`, rendered from `[mise.shared]`
+  + `[linux.mise.shared]`/`[linux.mise.personal]`/`[linux.mise.ephemeral]`
+  in `package-lists.toml`): `bitwarden`, `bitwarden-secrets-manager`
+  everywhere; every Linux machine also gets `atuin`, `eza`, `oh-my-posh`,
+  `usage`, `zoxide`; Linux personal machines additionally get `age`,
+  `neovim`; ephemeral Linux machines (dev containers; also unknown hosts
+  initialized without a TTY) additionally get `node`, `opencode`, `rtk`.
 - **oh-my-zsh** is cloned by `run_onchange_after_ohmyzsh.sh.tmpl`; the plugin
   archives (zsh-completions) are fetched as chezmoi externals from
   `.chezmoiexternal.toml.tmpl`, refreshed weekly. The plugin list is
@@ -178,7 +180,9 @@ config renders `gxargs` directly.
 
 [mise](https://mise.jdx.dev/) manages tool versions not covered by the OS
 package manager. `run_onchange_after_mise.sh.tmpl` re-runs only when the mise
-config changes, and regenerates zsh completions.
+config changes, regenerates zsh completions, and on ephemeral Linux
+initializes RTK (`rtk init -g --opencode` creates `~/.claude/RTK.md` and the
+OpenCode plugin) when either output is missing.
 
 ### Aliases
 
@@ -223,6 +227,7 @@ home/                          # chezmoi source state (see .chezmoiroot)
     ├── git/                   # git config (templated)
     ├── mise/                  # tool versions
     ├── oh-my-posh/            # prompt theme
+    ├── opencode/              # opencode config
     ├── private_karabiner/     # keyboard config
     ├── stablebar/             # menu bar
     └── tmux/                  # tmux.conf (tpm plugins)
