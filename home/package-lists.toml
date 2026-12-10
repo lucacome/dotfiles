@@ -39,6 +39,7 @@ utilities = []
 [linux.mise.shared]
 # Rendered into dot_config/mise/config.toml.tmpl on every linux machine.
 shell = ["atuin", "eza", "oh-my-posh", "usage", "zoxide"]
+utilities = ["worktrunk"]
 
 [linux.mise.personal]
 # Rendered into dot_config/mise/config.toml.tmpl on linux personal machines

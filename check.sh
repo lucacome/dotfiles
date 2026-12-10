@@ -79,6 +79,15 @@ else
     echo "warn JSON/TOML checks skipped: python3 not found"
 fi
 
+# Behavior test for the rendered update-all alias: skips itself (exit 0)
+# when wt/jq/chezmoi/GNU xargs are unavailable or the template won't render.
+if [ -f tests/update-all.sh ]; then
+    check "update-all alias behavior" bash tests/update-all.sh
+else
+    echo "FAIL missing tests/update-all.sh"
+    fail=1
+fi
+
 # templates must at least not contain obvious breakage; full render needs
 # BWS + local tools, so only check our own templates parse as text here.
 echo

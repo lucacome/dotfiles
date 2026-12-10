@@ -121,3 +121,7 @@ would cause no mistake, and any line you have ignored twice.
   pick instead of choosing silently.
 - Taste: when changes are finished but uncommitted, end by suggesting a
   commit message for them.
+- Rule: after `wt switch -c`, move the OpenCode session to the new worktree
+  (`session.move`) — the agent shell is non-interactive, so wt's shell hook
+  never loads and a child shell's `cd` doesn't move the session; don't
+  silently fall back to absolute paths.
