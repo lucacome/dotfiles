@@ -180,7 +180,9 @@ config renders `gxargs` directly.
 
 [mise](https://mise.jdx.dev/) manages tool versions not covered by the OS
 package manager. `run_onchange_after_mise.sh.tmpl` re-runs only when the mise
-config changes, and regenerates zsh completions.
+config changes, regenerates zsh completions, and on ephemeral Linux
+initializes RTK (`rtk init -g --opencode` creates `~/.claude/RTK.md` and the
+OpenCode plugin) when either output is missing.
 
 ### Aliases
 
