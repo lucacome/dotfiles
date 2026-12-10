@@ -14,7 +14,7 @@ overwritten (and lost) on the next `chezmoi apply`, so always edit the
 source under `~/.local/share/chezmoi/home/` and then apply.
 
 - This file is managed too: live `~/.config/opencode/AGENTS.md` ← source
-  `~/.local/share/chezmoi/home/dot_config/opencode/AGENTS.md`. Edit the
+  `~/.local/share/chezmoi/home/dot_config/opencode/AGENTS.md.tmpl`. Edit the
   source, then run `chezmoi apply ~/.config/opencode/AGENTS.md`.
 - Don't guess the source path. Resolve it exactly:
   `chezmoi source-path <live-path>` prints the source file;
@@ -86,6 +86,8 @@ non-personal hosts per `home/.chezmoiignore.tmpl`):
 - Don't commit or push unless asked. Before committing, check
   `git status` and the diff.
 
+{{/* Ephemeral Linux containers have no Context7 MCP server (see opencode.jsonc.tmpl); they use the find-docs CLI skill instead, installed by run_onchange_after_mise. Other ephemeral hosts keep MCP. */}}
+{{ if not (and .ephemeral (eq .chezmoi.os "linux")) }}
 ## Context7
 
 <!-- context7 -->
@@ -100,7 +102,7 @@ Do not use for: refactoring, debugging, or reviewing code that does not depend o
 3. `query-docs` with the selected library ID and what to look up in the library's documentation (not single words), scoped to a single concept. If the question spans multiple distinct concepts (e.g. routing and auth and caching), make a separate `query-docs` call per concept with the same library ID, unless the question is about how the concepts interact — combined queries dilute ranking and return shallow results for each topic
 4. Answer using the fetched docs
 <!-- context7 -->
-
+{{ end }}
 ## Learnings
 
 One line per lesson, hard cap of 20 entries below this paragraph — the
