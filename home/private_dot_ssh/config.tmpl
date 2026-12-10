@@ -1,3 +1,15 @@
+{{- /* coder config-ssh hardcodes the invoking binary + home dir; resolve both per machine (same stat pattern as dot_zprofile.tmpl for brew). */ -}}
+{{- $coder := "" -}}
+{{- $found := lookPath "coder" -}}
+{{- if stat "/opt/homebrew/bin/coder" -}}
+{{-   $coder = "/opt/homebrew/bin/coder" -}}
+{{- else if stat "/usr/local/bin/coder" -}}
+{{-   $coder = "/usr/local/bin/coder" -}}
+{{- else if $found -}}
+{{-   $coder = $found -}}
+{{- else -}}
+{{-   $coder = "/opt/homebrew/bin/coder" -}}
+{{- end -}}
 # --- START CODER INCLUDE CODER-REMOTE ---
 # Managed by the Coder extension for VS Code and its forks.
 # Moves back to the top on connect; override options via coder.sshConfig.
@@ -15,7 +27,7 @@ Host coder.*
 	StrictHostKeyChecking=no
 	UserKnownHostsFile=/dev/null
 	LogLevel ERROR
-	ProxyCommand /opt/homebrew/bin/coder --global-config "/Users/luca/Library/Application Support/coderv2" ssh --stdio --ssh-host-prefix coder. %h
+	ProxyCommand {{ $coder }} --global-config "{{ .chezmoi.homeDir }}/Library/Application Support/coderv2" ssh --stdio --ssh-host-prefix coder. %h
 
 Host *.coder
 	ConnectTimeout=0
@@ -23,8 +35,8 @@ Host *.coder
 	UserKnownHostsFile=/dev/null
 	LogLevel ERROR
 
-Match host *.coder !exec "/opt/homebrew/bin/coder connect exists %h"
-	ProxyCommand /opt/homebrew/bin/coder --global-config "/Users/luca/Library/Application Support/coderv2" ssh --stdio --hostname-suffix coder %h
+Match host *.coder !exec "{{ $coder }} connect exists %h"
+	ProxyCommand {{ $coder }} --global-config "{{ .chezmoi.homeDir }}/Library/Application Support/coderv2" ssh --stdio --hostname-suffix coder %h
 # ------------END-CODER------------
 
 # Managed by chezmoi. macOS only — see .chezmoiignore.tmpl.

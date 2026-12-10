@@ -223,7 +223,7 @@ home/                          # chezmoi source state (see .chezmoiroot)
 ├── dot_zshenv.tmpl            # PATH and locale for every shell
 ├── dot_zshrc.tmpl             # zsh + oh-my-zsh config
 ├── empty_dot_hushlogin        # no "last login" banner
-├── private_dot_ssh/           # config, authorized_keys, socket dir
+├── private_dot_ssh/           # config.tmpl, authorized_keys, socket dir
 └── dot_config/
     ├── aerospace/             # tiling WM
     ├── atuin/                 # shell history
