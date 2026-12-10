@@ -30,7 +30,7 @@ loses the change.
 Validate before committing:
 
 ```sh
-./check.sh                   # listed scripts' syntax + conditional listed JSON/TOML (fast, no secrets)
+./check.sh                   # listed scripts' syntax + conditional listed JSON/TOML (fast, no secrets; JSON needs python3, TOML also tomllib/tomli)
 chezmoi diff >/dev/null      # renders every template; exit 0 = renders (never print output: may include secret-backed values)
 chezmoi apply --dry-run --verbose
 chezmoi execute-template '{{ .personal }}'   # evaluate a template expression
@@ -111,8 +111,9 @@ ordering key.
 ## Test and verify
 
 - Shell script syntax: `bash -n <file>` / `sh -n <file>` (or `./check.sh`
-  for the scripts it lists + listed JSON/TOML when python3 with tomllib/tomli
-  is present; use each file's declared interpreter — `bash -n` for bash files).
+  for the scripts it lists + listed JSON when python3 is present, listed TOML
+  additionally needing tomllib/tomli; use each file's declared interpreter —
+  `bash -n` for bash files).
 - **After changing any template, test rendering before committing:**
   `chezmoi execute-template < file.tmpl >/dev/null` checks one template
   renders; `chezmoi diff >/dev/null` renders everything through the real path. The

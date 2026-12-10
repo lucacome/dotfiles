@@ -228,8 +228,9 @@ home/                          # chezmoi source state (see .chezmoiroot)
 ```
 
 Local checks before committing: `./check.sh` (syntax-checks the scripts it
-lists; validates the listed JSON/TOML only when python3 with tomllib/tomli is
-present, otherwise warns/skips — a pass covers only those listed files).
+lists; validates the listed JSON when python3 is present, and the listed TOML
+additionally needs tomllib/tomli — otherwise warns/skips; a pass covers only
+those listed files).
 Template rendering is verified with `chezmoi diff >/dev/null` after any
 `.tmpl` change (see AGENTS.md).
 
