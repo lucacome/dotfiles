@@ -79,6 +79,27 @@ else
     echo "warn JSON/TOML checks skipped: python3 not found"
 fi
 
+# Behavior test for the rendered update-all alias: it exits 77 when a
+# prerequisite (git/wt/jq/chezmoi/GNU xargs, renderable template) is missing
+# here — report that as a skip with its reason, and keep output on failure,
+# instead of the generic check() hiding both behind "ok".
+if [ -f tests/update-all.sh ]; then
+    out=$(bash tests/update-all.sh 2>&1) && rc=0 || rc=$?
+    if [ "$rc" -eq 0 ]; then
+        echo "ok   update-all alias behavior"
+    elif [ "$rc" -eq 77 ]; then
+        echo "skip update-all alias behavior: $out"
+    else
+        echo "FAIL update-all alias behavior"
+        printf '%s' "$out"
+        echo
+        fail=1
+    fi
+else
+    echo "FAIL missing tests/update-all.sh"
+    fail=1
+fi
+
 # templates must at least not contain obvious breakage; full render needs
 # BWS + local tools, so only check our own templates parse as text here.
 echo
