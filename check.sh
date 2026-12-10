@@ -27,7 +27,7 @@ done
 
 # Note: run_onchange_after_chsh.sh.tmpl is excluded — its Go template
 # markers ({ co- if }) make raw `bash -n` fail; it renders to a 3-line
-# script, check via `chezmoi diff` by hand when you touch it.
+# script, check via `chezmoi diff >/dev/null` by hand when you touch it.
 for f in home/.chezmoiscripts/run_onchange_after_mise.sh.tmpl \
          home/.chezmoiscripts/run_onchange_after_ohmyzsh.sh.tmpl \
          home/.chezmoiscripts/darwin/run_once_after_20-github-auth.sh.tmpl \
@@ -45,7 +45,16 @@ if command -v python3 >/dev/null 2>&1; then
              home/dot_config/oh-my-posh/shell_theme.omp.json; do
         [ -f "$f" ] && check "json $f" python3 -m json.tool "$f"
     done
-    check "toml home/package-lists.toml" python3 -c "import tomllib,sys; tomllib.load(open(sys.argv[1],'rb'))" home/package-lists.toml
+    # tomllib is 3.11+; fall back to tomli, else skip with a warning
+    # rather than failing valid TOML on older Pythons.
+    if python3 -c 'import tomllib' >/dev/null 2>&1 || python3 -c 'import tomli' >/dev/null 2>&1; then
+        check "toml home/package-lists.toml" python3 -c "import sys
+try: import tomllib
+except ModuleNotFoundError: import tomli as tomllib
+tomllib.load(open(sys.argv[1],'rb'))" home/package-lists.toml
+    else
+        echo "warn toml home/package-lists.toml skipped: no tomllib/tomli (need Python 3.11+ or tomli)"
+    fi
 fi
 
 # templates must at least not contain obvious breakage; full render needs

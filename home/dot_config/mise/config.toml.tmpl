@@ -1,7 +1,12 @@
+{{- $pkg := include "package-lists.toml" | fromToml -}}
 [tools]
-bitwarden = "latest"
-bitwarden-secrets-manager = { version = "latest", version_prefix = "bws-v" }
-{{- $pkg := include "package-lists.toml" | fromToml }}
+{{- range $name, $value := $pkg.mise.shared }}
+{{- if kindIs "map" $value }}
+{{ $name }} = { {{ $first := true }}{{ range $k, $v := $value }}{{ if not $first }}, {{ end }}{{ $k }} = {{ $v | quote }}{{ $first = false }}{{ end }} }
+{{- else }}
+{{ $name }} = {{ $value | quote }}
+{{- end }}
+{{- end }}
 {{- if and (eq .chezmoi.os "linux") .personal }}
 {{- range $group, $names := $pkg.linux.mise.personal }}
 {{- range $names }}

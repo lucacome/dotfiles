@@ -38,7 +38,7 @@ Machines are classified in `.chezmoi.toml.tmpl`:
 
 These flags feed `[data]` (`docker`, `ephemeral`, `headless`, `personal`,
 `osid`) and drive both the templates and `.chezmoiignore.tmpl` — personal-only
-files (`.ssh`, ghostty, tmux, psql) and OS-specific trees are skipped per
+files (`.ssh`, ghostty, tmux config, psql) and OS-specific trees are skipped per
 machine. `headless` additionally skips GUI configs (ghostty, karabiner,
 aerospace, stablebar, borders, rex, raycast commands); `docker` is true
 inside containers/codespaces.
@@ -117,7 +117,7 @@ oh-my-zsh plugins, 10k-entry shared history (atuin keeps the long term), `autocd
 | Tool | Purpose |
 |---|---|
 | [Ghostty](https://ghostty.org/) | Terminal (macOS, personal machines only) |
-| [tmux](https://github.com/tmux/tmux) | Multiplexer (personal machines only; Rex covers this role on macOS) |
+| [tmux](https://github.com/tmux/tmux) | Multiplexer (installed on every macOS machine via shared brews; only its config is personal-only — Rex covers this role on macOS) |
 
 ### Git
 
@@ -223,7 +223,7 @@ home/                          # chezmoi source state (see .chezmoiroot)
 ```
 
 Local checks before committing: `./check.sh` (script syntax + JSON/TOML
-validation). Template rendering is verified with `chezmoi diff` after any
+validation). Template rendering is verified with `chezmoi diff >/dev/null` after any
 `.tmpl` change (see AGENTS.md).
 
 See [AGENTS.md](AGENTS.md) for the editing workflow, chezmoi naming rules, and

@@ -31,7 +31,7 @@ Validate before committing:
 
 ```sh
 ./check.sh                   # local script-syntax + JSON/TOML checks (fast, no secrets)
-chezmoi diff                 # what apply would change (renders every template)
+chezmoi diff >/dev/null      # renders every template; exit 0 = renders (never print output: may include secret-backed values)
 chezmoi apply --dry-run --verbose
 chezmoi execute-template '{{ .personal }}'   # evaluate a template expression
 chezmoi doctor
@@ -42,11 +42,20 @@ run — these commands only verify rendering; never print their output):
 
 ```sh
 chezmoi execute-template < home/path/to/file.tmpl >/dev/null   # exit 0 = renders
-chezmoi diff                                                   # full render path
+chezmoi diff >/dev/null                                        # full render path
 ```
 
 Note: `.chezmoi.toml.tmpl` fails standalone (`promptStringOnce` only exists
-during `chezmoi init`) — `chezmoi diff` is its real test.
+during `chezmoi init`), and `chezmoi diff` does not evaluate it — it is not
+diff's test. Test it via the init simulation (dummy prompt values only,
+output discarded):
+
+```sh
+chezmoi execute-template --init --source "$PWD" \
+  --promptString accessToken=dummy-for-render-test \
+  --promptBool headless=false --promptBool ephemeral=false \
+  < home/.chezmoi.toml.tmpl >/dev/null   # exit 0 = renders
+```
 
 `chezmoi apply` is safe to run locally but does modify the machine: install it
 only when intended, and prefer `--dry-run` while iterating.
@@ -105,7 +114,7 @@ ordering key.
   for all scripts + JSON/TOML validation at once).
 - **After changing any template, test rendering before committing:**
   `chezmoi execute-template < file.tmpl >/dev/null` checks one template
-  renders; `chezmoi diff` renders everything through the real path. The
+  renders; `chezmoi diff >/dev/null` renders everything through the real path. The
   loud-failure cases to watch: unknown functions, `{{- /*` comment spacing
   (`-` immediately followed by `/` breaks the lexer), and string
   concatenation (Go templates have no `+` — use `printf`).
@@ -114,7 +123,7 @@ ordering key.
 - The mise script emits zsh completions; re-run apply if completions look
   stale.
 - There is no test suite beyond `./check.sh`. Treat `./check.sh` +
-  template render tests + `chezmoi diff` + `chezmoi apply --dry-run` as the
+  template render tests + `chezmoi diff >/dev/null` + `chezmoi apply --dry-run` as the
   checks, and mention in the commit message what was verified on which OS.
 
 ## Style
@@ -144,7 +153,7 @@ ordering key.
   wt switch -c <branch-name>   # new branch in its own worktree
   ```
 
-  Test from the worktree (`chezmoi --source-dir "$PWD" diff`), commit there,
+  Test from the worktree (`chezmoi --source "$PWD" diff >/dev/null`), commit there,
   then push the branch and open a PR:
 
   ```sh
