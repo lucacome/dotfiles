@@ -23,8 +23,8 @@ check() {
 # sh -n for POSIX scripts; bash -n for files declaring bash (dash on Linux
 # rejects bash arrays, so sh -n fails CI on valid bash).
 for f in .pre-source-bootstrap.sh \
-         .install-mise.sh \
-         home/bin/executable_rex-pane.sh; do
+    .install-mise.sh \
+    home/bin/executable_rex-pane.sh; do
     if [ -f "$f" ]; then
         check "sh -n $f" sh -n "$f"
     else
@@ -37,14 +37,14 @@ done
 # markers ({ co- if }) make raw `bash -n` fail; it renders to a 3-line
 # script, check via `chezmoi diff >/dev/null` by hand when you touch it.
 for f in home/.chezmoiscripts/run_onchange_after_mise.sh.tmpl \
-         home/.chezmoiscripts/run_onchange_after_ohmyzsh.sh.tmpl \
-         home/.chezmoiscripts/darwin/run_once_after_20-github-auth.sh.tmpl \
-         home/.chezmoiscripts/darwin/run_onchange_after_step-bootstrap.sh.tmpl \
-         home/.chezmoiscripts/darwin/run_onchange_before_install-packages.sh.tmpl \
-         home/.chezmoiscripts/linux/run_onchange_before_install-packages.sh.tmpl \
-         home/.chezmoiscripts/darwin/run_onchange_after_configure-dock.sh \
-         home/.chezmoiscripts/darwin/run_onchange_after_configure-defaults.sh \
-         home/dot_config/borders/executable_bordersrc; do
+    home/.chezmoiscripts/run_onchange_after_ohmyzsh.sh.tmpl \
+    home/.chezmoiscripts/darwin/run_once_after_20-github-auth.sh.tmpl \
+    home/.chezmoiscripts/darwin/run_onchange_after_step-bootstrap.sh.tmpl \
+    home/.chezmoiscripts/darwin/run_onchange_before_install-packages.sh.tmpl \
+    home/.chezmoiscripts/linux/run_onchange_before_install-packages.sh.tmpl \
+    home/.chezmoiscripts/darwin/run_onchange_after_configure-dock.sh.tmpl \
+    home/.chezmoiscripts/darwin/run_onchange_after_configure-defaults.sh \
+    home/dot_config/borders/executable_bordersrc; do
     if [ -f "$f" ]; then
         check "bash -n $f" bash -n "$f"
     else
@@ -55,8 +55,8 @@ done
 
 if command -v python3 >/dev/null 2>&1; then
     for f in home/dot_config/stablebar/config.json \
-             home/dot_config/private_karabiner/private_karabiner.json \
-             home/dot_config/oh-my-posh/shell_theme.omp.json; do
+        home/dot_config/private_karabiner/private_karabiner.json \
+        home/dot_config/oh-my-posh/shell_theme.omp.json; do
         if [ -f "$f" ]; then
             check "json $f" python3 -m json.tool "$f"
         else

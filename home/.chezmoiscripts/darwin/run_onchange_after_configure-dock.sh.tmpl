@@ -2,10 +2,16 @@
 
 set -eufo pipefail
 
-# dockutil is installed only on personal Macs (package-lists.toml); skip
-# Dock tweaks elsewhere instead of failing the apply.
+# personal={{ .personal }} — baked in so flipping .personal changes the
+# rendered script hash and this run_onchange re-runs (docstring: a cached
+# exit 0 skip would otherwise leave the Dock unconfigured after switching
+# a host to personal, when dockutil gets installed).
+{{- if not .personal }}
+echo "configure-dock: personal=false, dockutil is personal-only; skipping" >&2
+exit 0
+{{- end }}
 if ! command -v dockutil >/dev/null 2>&1; then
-    echo "configure-dock: dockutil not installed (personal-only); skipping" >&2
+    echo "configure-dock: dockutil not installed; skipping" >&2
     exit 0
 fi
 

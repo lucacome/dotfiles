@@ -166,7 +166,7 @@ chezmoi state delete-bucket --bucket=scriptState && chezmoi apply
 `rex-pane.sh` sends the direction keys to Rex panes when Rex is frontmost and
 falls through to AeroSpace otherwise. System defaults and the Dock are set by
 `run_onchange_after_configure-defaults.sh` and
-`run_onchange_after_configure-dock.sh`. Note `configure-defaults.sh` enables
+`run_onchange_after_configure-dock.sh.tmpl`. Note `configure-defaults.sh` enables
 Remote Login (`systemsetup -setremotelogin on`) on every changed apply.
 
 GNU tools: interactive shells get them via the oh-my-zsh `gnu-utils` plugin
