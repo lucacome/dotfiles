@@ -16,6 +16,9 @@
 {{- if lookPath "chezmoi" -}}
 {{- $update = printf "%s && chezmoi update" $update -}}
 {{- end -}}
+{{- if lookPath "npx" -}}
+{{- $update = printf "%s && npx -y skills update -g -y" $update -}}
+{{- end -}}
 {{- /* Last: `omz update` may offer to reload the shell, which ends the chain. */ -}}
 {{- $update = printf "%s && omz update" $update -}}
 alias update='{{ $update }}'
