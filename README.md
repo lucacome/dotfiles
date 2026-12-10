@@ -241,8 +241,10 @@ home/                          # chezmoi source state (see .chezmoiroot)
 Local checks before committing: `./check.sh` (syntax-checks the scripts it
 lists; validates the listed JSON when python3 is present, and the listed TOML
 additionally needs tomllib/tomli — otherwise warns/skips; runs the
-`update-all` alias behavior test in `tests/update-all.sh` when wt/jq/chezmoi
-are available, otherwise skips; a pass covers only those listed files).
+`update-all` alias behavior test in `tests/update-all.sh` when git, wt, jq,
+chezmoi and a GNU xargs (`gxargs` on macOS) are present and the gitconfig
+template renders with local chezmoi data — otherwise reports it skipped; a
+pass covers only those listed files).
 Template rendering is verified with `chezmoi diff >/dev/null 2>&1` after any
 `.tmpl` change (see AGENTS.md).
 

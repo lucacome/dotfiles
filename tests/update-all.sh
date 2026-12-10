@@ -2,21 +2,23 @@
 # Behavior test for the rendered `update-all` git alias (finding: deletion
 # logic with no test). Builds a throwaway repo with merged, squash-merged,
 # unmerged, dirty and checked-out worktrees, then asserts what survives.
-# Skips (exit 0) when wt/jq/chezmoi/GNU xargs are unavailable or the
-# gitconfig template does not render here (needs local chezmoi data).
+# Exits 77 (skip) when git/wt/jq/chezmoi/GNU xargs are unavailable or the
+# gitconfig template does not render here (needs local chezmoi data), so
+# check.sh can report a skip instead of a pass. Fixture repos disable
+# commit signing locally: global commit.gpgsign may name a missing key.
 set -u
 
+skip() {
+    echo "SKIP: $*"; exit 77
+}
+
 for tool in git wt jq chezmoi; do
-    command -v "$tool" >/dev/null 2>&1 || {
-        echo "skip: no $tool"; exit 0
-    }
+    command -v "$tool" >/dev/null 2>&1 || skip "no $tool"
 done
 if [ "$(uname -s)" = "Darwin" ]; then
-    command -v gxargs >/dev/null 2>&1 || {
-        echo "skip: no gxargs"; exit 0
-    }
+    command -v gxargs >/dev/null 2>&1 || skip "no gxargs"
 elif ! printf '' | xargs -r true >/dev/null 2>&1; then
-    echo "skip: xargs without -r"; exit 0
+    skip "xargs without -r"
 fi
 
 repo_root=$(cd "$(dirname "$0")/.." && pwd)
@@ -27,11 +29,9 @@ rendered="$tmp/gitconfig"
 if ! chezmoi --source "$repo_root" execute-template \
     <"$repo_root/home/dot_config/git/private_config.tmpl" \
     >"$rendered" 2>/dev/null; then
-    echo "skip: gitconfig template did not render"; exit 0
+    skip "gitconfig template did not render"
 fi
-alias=$(git config --file "$rendered" --get alias.update-all) || {
-    echo "skip: no update-all alias rendered"; exit 0
-}
+alias=$(git config --file "$rendered" --get alias.update-all) || skip "no update-all alias rendered"
 
 fail=0
 chk() { if eval "$2"; then echo "PASS: $1"; else
@@ -47,6 +47,7 @@ git clone -q "$tmp/remote.git" "$tmp/main-wt" 2>/dev/null || exit 1
 cd "$tmp/main-wt" || exit 1
 git config user.email t@t
 git config user.name t
+git config commit.gpgsign false
 git checkout -qb main
 echo base >f.txt
 git add .
@@ -98,6 +99,7 @@ echo dirty >>"$tmp/wt-dirty/f.txt"
 git clone -q "$tmp/remote.git" "$tmp/other" 2>/dev/null || exit 1
 git -C "$tmp/other" config user.email t@t
 git -C "$tmp/other" config user.name t
+git -C "$tmp/other" config commit.gpgsign false
 git -C "$tmp/other" checkout -q main
 echo adv >"$tmp/other/adv.txt"
 git -C "$tmp/other" add .
