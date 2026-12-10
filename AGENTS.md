@@ -142,6 +142,9 @@ ordering key.
   not add tooling, linters, or CI that the repo does not already use.
   (`./check.sh` is the one local check this repo uses — keep it in sync when
   scripts are added.)
+- Keep `README.md` in sync in the same change whenever packages, scripts,
+  or templates it describes change (package profiles, install summaries,
+  structure tree).
 
 ## Committing
 

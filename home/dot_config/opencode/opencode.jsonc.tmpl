@@ -21,6 +21,10 @@
       "atuin": {
         "type": "local",
         "command": ["{{ if eq .chezmoi.os "darwin" }}/opt/homebrew/bin/atuin{{ else }}{{ .chezmoi.homeDir }}/.local/share/mise/shims/atuin{{ end }}", "mcp"]
+      },
+      "context7": {
+        "type": "remote",
+        "url": "https://mcp.context7.com/mcp/oauth"
       }
     }
   },
@@ -100,6 +104,21 @@
     { "action": "read", "resource": "$HOME/.config/opencode/service.json", "effect": "deny" },
     { "action": "read", "resource": "$HOME/.netrc", "effect": "deny" },
     { "action": "read", "resource": "$HOME/.git-credentials", "effect": "deny" },
+    // Location-relative mirrors of the $HOME denies above: inside the
+    // Location, read resources are relative paths the $HOME patterns miss.
+    { "action": "read", "resource": ".ssh/*", "effect": "deny" },
+    { "action": "read", "resource": ".gnupg/*", "effect": "deny" },
+    { "action": "read", "resource": ".aws/*", "effect": "deny" },
+    { "action": "read", "resource": ".azure/*", "effect": "deny" },
+    { "action": "read", "resource": ".kube/*", "effect": "deny" },
+    { "action": "read", "resource": ".docker/config.json", "effect": "deny" },
+    { "action": "read", "resource": ".config/gcloud/*", "effect": "deny" },
+    { "action": "read", "resource": ".config/chezmoi/*", "effect": "deny" },
+    { "action": "read", "resource": ".config/bws/*", "effect": "deny" },
+    { "action": "read", "resource": ".config/opencode/auth.json", "effect": "deny" },
+    { "action": "read", "resource": ".config/opencode/service.json", "effect": "deny" },
+    { "action": "read", "resource": ".netrc", "effect": "deny" },
+    { "action": "read", "resource": ".git-credentials", "effect": "deny" },
     { "action": "read", "resource": "*.env", "effect": "deny" },
     { "action": "read", "resource": "*.env.*", "effect": "deny" },
     { "action": "read", "resource": "*.pem", "effect": "deny" },
@@ -139,6 +158,11 @@
     { "action": "shell", "resource": "*auth.json*", "effect": "deny" },
     { "action": "shell", "resource": "*service.json*", "effect": "deny" },
     { "action": "shell", "resource": "*/.config/chezmoi*", "effect": "deny" },
+    { "action": "shell", "resource": "*chezmoi data*", "effect": "deny" },
+    { "action": "shell", "resource": "*execute-template*accessToken*", "effect": "deny" },
+    { "action": "shell", "resource": "bws secret *", "effect": "deny" },
+    { "action": "shell", "resource": "env", "effect": "deny" },
+    { "action": "shell", "resource": "printenv*", "effect": "deny" },
     { "action": "shell", "resource": "*netrc*", "effect": "deny" },
     { "action": "shell", "resource": "*.env*", "effect": "deny" }
     // No shell allow for .env.example: a trailing-* allow after this deny

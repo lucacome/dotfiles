@@ -12,9 +12,9 @@ fi
 # Node is declared in mise tools, but this script can run before
 # run_onchange_after_mise installs it; fall back to ephemeral mise exec.
 if command -v npx >/dev/null 2>&1; then
-    npx -y @opencode/browse install -a none --no-open --no-wait --no-modify-path
+    npx -y @opencode/browse install -a none --no-open --no-wait --no-modify-path </dev/null
 elif command -v mise >/dev/null 2>&1; then
-    mise exec node@latest -- npx -y @opencode/browse install -a none --no-open --no-wait --no-modify-path
+    mise exec node@latest -- npx -y @opencode/browse install -a none --no-open --no-wait --no-modify-path </dev/null
 else
     echo "install-browse: npx and mise not found; retrying on next apply" >&2
     exit 1
