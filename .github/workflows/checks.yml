@@ -48,7 +48,7 @@ jobs:
               osid = "linux-debian"
           EOF
           chezmoi --version
-          echo "personal=$(chezmoi execute-template --config "$RUNNER_TEMP/chezmoi/chezmoi.toml" '{{ .personal }}')"
+          echo "personal=$(chezmoi execute-template --config "$RUNNER_TEMP/chezmoi/chezmoi.toml" --source-dir "$PWD/home" '{{ .personal }}')"
           for f in $(git ls-files '*.tmpl'); do
             # Skipped in CI (no BWS token / no TTY there):
             # - .chezmoi.toml.tmpl: promptStringOnce only exists during
@@ -64,5 +64,5 @@ jobs:
               continue
             fi
             echo "render: $f"
-            chezmoi execute-template --config "$RUNNER_TEMP/chezmoi/chezmoi.toml" < "$f" >/dev/null
+            chezmoi execute-template --config "$RUNNER_TEMP/chezmoi/chezmoi.toml" --source-dir "$PWD/home" < "$f" >/dev/null
           done
