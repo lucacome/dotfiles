@@ -42,6 +42,11 @@
   // Hard denies: project configs cannot override these (unlike permissions).
   "policies": [
     { "action": "tool.use", "resource": "shell:sudo *", "effect": "deny" },
+    // Unanchored forms: path-prefixed or mid-command sudo/rm must not slip
+    // past the anchored patterns above (finding 5).
+    { "action": "tool.use", "resource": "shell:*sudo*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:*rm -rf*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:*rm -fr*", "effect": "deny" },
     { "action": "tool.use", "resource": "shell:rm -rf *", "effect": "deny" },
     { "action": "tool.use", "resource": "shell:rm -fr *", "effect": "deny" },
     { "action": "tool.use", "resource": "shell:git reset --hard *", "effect": "deny" },
@@ -57,6 +62,27 @@
     { "action": "edit", "resource": "~/.local/share/chezmoi/**", "effect": "allow" },
     { "action": "edit", "resource": "~/.local/share/chezmoi/home/private_dot_ssh/**", "effect": "deny" },
     { "action": "read", "resource": "~/.local/share/chezmoi/home/private_dot_ssh/**", "effect": "deny" },
+    // Executable chezmoi source and deployed configs run as the owner after
+    // apply: ask, so a prompt-injected edit cannot silently plant code there
+    // (findings 6-7). The edit allow at line 53 stays for plain dotfiles.
+    { "action": "edit", "resource": "~/.local/share/chezmoi/home/.chezmoiscripts/**", "effect": "ask" },
+    { "action": "edit", "resource": "~/.local/share/chezmoi/.pre-source-bootstrap.sh", "effect": "ask" },
+    { "action": "edit", "resource": "~/.local/share/chezmoi/check.sh", "effect": "ask" },
+    { "action": "edit", "resource": "~/.local/share/chezmoi/home/.chezmoi.toml.tmpl", "effect": "ask" },
+    { "action": "edit", "resource": "~/.local/share/chezmoi/home/dot_zshrc.tmpl", "effect": "ask" },
+    { "action": "edit", "resource": "~/.local/share/chezmoi/home/dot_zshenv.tmpl", "effect": "ask" },
+    { "action": "edit", "resource": "~/.local/share/chezmoi/home/dot_zprofile.tmpl", "effect": "ask" },
+    { "action": "edit", "resource": "~/.local/share/chezmoi/home/dot_aliases.tmpl", "effect": "ask" },
+    { "action": "edit", "resource": "~/.local/share/chezmoi/home/dot_config/opencode/**", "effect": "ask" },
+    { "action": "edit", "resource": "~/.local/share/chezmoi/home/dot_config/git/**", "effect": "ask" },
+    { "action": "edit", "resource": "~/.local/share/chezmoi/home/dot_config/tmux/**", "effect": "ask" },
+    { "action": "edit", "resource": "~/.local/share/chezmoi/home/dot_config/rex/**", "effect": "ask" },
+    { "action": "edit", "resource": "~/.local/share/chezmoi/home/dot_config/aerospace/**", "effect": "ask" },
+    { "action": "edit", "resource": "~/.local/share/chezmoi/home/dot_config/borders/**", "effect": "ask" },
+    { "action": "edit", "resource": "~/.local/share/chezmoi/home/bin/**", "effect": "ask" },
+    { "action": "edit", "resource": "~/.local/share/chezmoi/home/.chezmoiexternal.toml.tmpl", "effect": "ask" },
+    { "action": "edit", "resource": "~/.local/share/chezmoi/home/package-lists.toml", "effect": "ask" },
+    { "action": "edit", "resource": "~/.local/share/chezmoi/.github/workflows/**", "effect": "ask" },
     // External directories: ask, except chezmoi source and temp dirs.
     { "action": "external_directory", "resource": "*", "effect": "ask" },
     { "action": "external_directory", "resource": "~/.local/share/chezmoi", "effect": "allow" },
@@ -70,6 +96,10 @@
     { "action": "shell", "resource": "chezmoi re-add *", "effect": "ask" },
     { "action": "shell", "resource": "chezmoi apply *", "effect": "ask" },
     { "action": "shell", "resource": "chezmoi apply --dry-run *", "effect": "allow" },
+    // --verbose dry-runs render secret-backed diffs: ask despite the allow
+    // above (finding 11).
+    { "action": "shell", "resource": "chezmoi apply *--verbose*", "effect": "ask" },
+    { "action": "shell", "resource": "*chezmoi apply*--verbose*", "effect": "ask" },
     { "action": "shell", "resource": "gh issue close *", "effect": "ask" },
     { "action": "shell", "resource": "gh pr close *", "effect": "ask" },
     { "action": "shell", "resource": "gh pr merge *", "effect": "ask" },
@@ -144,6 +174,10 @@
     { "action": "shell", "resource": "sudo *", "effect": "deny" },
     { "action": "shell", "resource": "rm -rf *", "effect": "deny" },
     { "action": "shell", "resource": "rm -fr *", "effect": "deny" },
+    // Unanchored forms: /usr/bin/sudo, xargs rm -rf, etc. (finding 5).
+    { "action": "shell", "resource": "*sudo*", "effect": "deny" },
+    { "action": "shell", "resource": "*rm -rf*", "effect": "deny" },
+    { "action": "shell", "resource": "*rm -fr*", "effect": "deny" },
     { "action": "shell", "resource": "dd *", "effect": "deny" },
     { "action": "shell", "resource": "git reset --hard *", "effect": "deny" },
     { "action": "shell", "resource": "gh release delete *", "effect": "deny" },
@@ -162,6 +196,7 @@
     { "action": "shell", "resource": "*auth.json*", "effect": "deny" },
     { "action": "shell", "resource": "*service.json*", "effect": "deny" },
     { "action": "shell", "resource": "*/.config/chezmoi*", "effect": "deny" },
+    { "action": "shell", "resource": "*chezmoi.toml*", "effect": "deny" },
     { "action": "shell", "resource": "*chezmoi data*", "effect": "deny" },
     { "action": "shell", "resource": "*execute-template*accessToken*", "effect": "deny" },
     { "action": "shell", "resource": "bws secret *", "effect": "deny" },

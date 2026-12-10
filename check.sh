@@ -35,7 +35,7 @@ done
 
 # Note: run_onchange_after_chsh.sh.tmpl is excluded — its Go template
 # markers ({ co- if }) make raw `bash -n` fail; it renders to a 3-line
-# script, check via `chezmoi diff >/dev/null` by hand when you touch it.
+# script, check via `chezmoi diff >/dev/null 2>&1` by hand when you touch it.
 for f in home/.chezmoiscripts/run_onchange_after_mise.sh.tmpl \
     home/.chezmoiscripts/run_onchange_after_ohmyzsh.sh.tmpl \
     home/.chezmoiscripts/darwin/run_once_after_20-github-auth.sh.tmpl \

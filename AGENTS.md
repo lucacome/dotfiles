@@ -32,8 +32,8 @@ Validate before committing:
 
 ```sh
 ./check.sh                   # listed scripts' syntax + conditional listed JSON/TOML (fast, no secrets; JSON needs python3, TOML also tomllib/tomli)
-chezmoi diff >/dev/null      # renders every template; exit 0 = renders (never print output: may include secret-backed values)
-chezmoi apply --dry-run --verbose
+chezmoi diff >/dev/null 2>&1 # renders every template; exit 0 = renders (never print output: may include secret-backed values)
+chezmoi apply --dry-run --verbose >/dev/null 2>&1
 chezmoi execute-template '{{ .personal }}'   # evaluate a template expression
 chezmoi doctor
 ```
@@ -42,8 +42,8 @@ After changing any template, render-test it (secret expansion is allowed to
 run — these commands only verify rendering; never print their output):
 
 ```sh
-chezmoi execute-template < home/path/to/file.tmpl >/dev/null   # exit 0 = renders
-chezmoi diff >/dev/null                                        # full render path
+chezmoi execute-template < home/path/to/file.tmpl >/dev/null 2>&1 # exit 0 = renders
+chezmoi diff >/dev/null 2>&1                                   # full render path
 ```
 
 Note: `.chezmoi.toml.tmpl` fails standalone (`promptStringOnce` only exists
@@ -116,17 +116,18 @@ ordering key.
   additionally needing tomllib/tomli; use each file's declared interpreter —
   `bash -n` for bash files).
 - **After changing any template, test rendering before committing:**
-  `chezmoi execute-template < file.tmpl >/dev/null` checks one template
-  renders; `chezmoi diff >/dev/null` renders everything through the real path. The
+  `chezmoi execute-template < file.tmpl >/dev/null 2>&1` checks one template
+  renders; `chezmoi diff >/dev/null 2>&1` renders everything through the real path. The
   loud-failure cases to watch: unknown functions, `{{- /*` comment spacing
   (`-` immediately followed by `/` breaks the lexer), and string
   concatenation (Go templates have no `+` — use `printf`).
 - `git config` changes: `chezmoi apply ~/.config/git/config` then
-  `git config --global --list --show-origin` to confirm the merge.
+  `git config --global --get user.signingkey` to confirm the merge (a full
+  `--list` would print the Bitwarden-backed `user.email`).
 - The mise script emits zsh completions; re-run apply if completions look
   stale.
 - There is no test suite beyond `./check.sh`. Treat `./check.sh` +
-  template render tests + `chezmoi diff >/dev/null` + `chezmoi apply --dry-run` as the
+  template render tests + `chezmoi diff >/dev/null 2>&1` + `chezmoi apply --dry-run >/dev/null 2>&1` as the
   checks, and mention in the commit message what was verified on which OS.
 
 ## Style

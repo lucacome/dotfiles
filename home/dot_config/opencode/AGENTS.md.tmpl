@@ -65,8 +65,9 @@ non-personal hosts per `home/.chezmoiignore.tmpl`):
   test names, or results — if you didn't run or read it, say so. Run the
   project's tests/lint/typecheck or nearest `mise` task, and report what
   ran. Don't call it fixed until the failing case passes; never weaken a
-  test to get green. For chezmoi changes: `chezmoi diff` plus
-  `chezmoi apply --dry-run` on the touched target. If you couldn't run a
+  test to get green. For chezmoi changes: `chezmoi diff >/dev/null 2>&1` plus
+  `chezmoi apply --dry-run >/dev/null 2>&1` on the touched target (exit status
+  only: output may include secret-backed values). If you couldn't run a
   check, say so.
 
 ## Terminals

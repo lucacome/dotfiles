@@ -169,7 +169,9 @@ chezmoi state delete-bucket --bucket=scriptState && chezmoi apply
 falls through to AeroSpace otherwise. System defaults and the Dock are set by
 `run_onchange_after_configure-defaults.sh` and
 `run_onchange_after_configure-dock.sh.tmpl`. Note `configure-defaults.sh` enables
-Remote Login (`systemsetup -setremotelogin on`) on every changed apply.
+Remote Login (`systemsetup -setremotelogin on`) on every changed apply, with SSH
+restricted to key/certificate login by an `sshd_config.d` drop-in (no password
+or root login).
 
 GNU tools: interactive shells get them via the oh-my-zsh `gnu-utils` plugin
 (hashes `gxargs`→`xargs` etc. when the `g*` binaries exist — `findutils` is
@@ -240,7 +242,7 @@ Local checks before committing: `./check.sh` (syntax-checks the scripts it
 lists; validates the listed JSON when python3 is present, and the listed TOML
 additionally needs tomllib/tomli — otherwise warns/skips; a pass covers only
 those listed files).
-Template rendering is verified with `chezmoi diff >/dev/null` after any
+Template rendering is verified with `chezmoi diff >/dev/null 2>&1` after any
 `.tmpl` change (see AGENTS.md).
 
 See [AGENTS.md](AGENTS.md) for the editing workflow, chezmoi naming rules, and
