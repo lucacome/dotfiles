@@ -1,14 +1,18 @@
+{{- $pkg := include "package-lists.toml" | fromToml -}}
 [tools]
-bitwarden = "latest"
-bitwarden-secrets-manager = { version = "latest", version_prefix = "bws-v" }
-{{- if eq .chezmoi.os "linux" }}
-age = "latest"
-atuin = "latest"
-eza = "latest"
-neovim = "latest"
-oh-my-posh = "latest"
-usage = "latest"
-zoxide = "latest"
+{{- range $name, $value := $pkg.mise.shared }}
+{{- if kindIs "map" $value }}
+{{ $name }} = { {{ $first := true }}{{ range $k, $v := $value }}{{ if not $first }}, {{ end }}{{ $k }} = {{ $v | quote }}{{ $first = false }}{{ end }} }
+{{- else }}
+{{ $name }} = {{ $value | quote }}
+{{- end }}
+{{- end }}
+{{- if and (eq .chezmoi.os "linux") .personal }}
+{{- range $group, $names := $pkg.linux.mise.personal }}
+{{- range $names }}
+{{ . }} = "latest"
+{{- end }}
+{{- end }}
 {{- end }}
 
 [settings]

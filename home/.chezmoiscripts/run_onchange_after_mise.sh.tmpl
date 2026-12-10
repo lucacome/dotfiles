@@ -3,11 +3,21 @@
 set -euo pipefail
 
 # mise.toml hash: {{ include "dot_config/mise/config.toml.tmpl" | sha256sum }}
+# package-lists.toml hash: {{ include "package-lists.toml" | sha256sum }}
 mise install -y
+# Tools installed above live in the shims dir; make them findable in this
+# non-login script context before probing for usage/atuin below.
+export PATH="$HOME/.local/share/mise/shims:$PATH"
 
 mkdir -p .oh-my-zsh/custom/functions
 
 {{- if eq .chezmoi.os "linux" }}
-usage --completions zsh > .oh-my-zsh/custom/functions/_usage
-atuin gen-completion --shell zsh > .oh-my-zsh/custom/functions/_atuin
+# usage/atuin are personal-only Linux mise tools; skip completions when absent
+# (non-personal machines) rather than failing under set -e.
+if command -v usage >/dev/null 2>&1; then
+    usage --completions zsh > .oh-my-zsh/custom/functions/_usage
+fi
+if command -v atuin >/dev/null 2>&1; then
+    atuin gen-completion --shell zsh > .oh-my-zsh/custom/functions/_atuin
+fi
 {{ end }}

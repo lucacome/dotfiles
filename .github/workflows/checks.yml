@@ -1,0 +1,69 @@
+name: checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install chezmoi
+        run: |
+          if [ "$RUNNER_OS" = "macOS" ]; then
+            brew install chezmoi
+          else
+            sh -c "$(curl -fsLS https://get.chezmoi.io)" -- -b "$HOME/.local/bin"
+            echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          fi
+          chezmoi --version
+
+      - name: Local checks (syntax, JSON, TOML)
+        run: ./check.sh
+
+      - name: Template render tests
+        run: |
+          set -eu
+          # Standalone execute-template has no [data]; give it a minimal
+          # fake config so templates referencing .personal/.headless/etc.
+          # render. Values are dummy (no secrets involved). --config is
+          # passed explicitly: CHEZMOI_CONFIG was silently ignored in CI.
+          mkdir -p "$RUNNER_TEMP/chezmoi"
+          cat > "$RUNNER_TEMP/chezmoi/chezmoi.toml" <<'EOF'
+          [data]
+              personal = true
+              ephemeral = false
+              headless = false
+              docker = false
+              osid = "linux-debian"
+              zshPlugins = ["git"]
+          EOF
+          chezmoi --version
+          echo "personal=$(chezmoi execute-template --config "$RUNNER_TEMP/chezmoi/chezmoi.toml" --source "$PWD/home" '{{ .personal }}')"
+          for f in $(git ls-files '*.tmpl'); do
+            # Skipped in CI (no BWS token / no TTY there):
+            # - .chezmoi.toml.tmpl: promptStringOnce only exists during
+            #   `chezmoi init`, so it cannot render standalone.
+            # - templates calling bitwardenSecrets: would expand secrets.
+            # - run_once_after_20-github-auth: TTY + gh login side effects.
+            case "$f" in
+              home/.chezmoi.toml.tmpl) echo "skip (init-only): $f"; continue ;;
+              *github-auth*) echo "skip (tty/gh): $f"; continue ;;
+            esac
+            if grep -q 'bitwardenSecrets' "$f"; then
+              echo "skip (secret): $f"
+              continue
+            fi
+            echo "render: $f"
+            chezmoi execute-template --config "$RUNNER_TEMP/chezmoi/chezmoi.toml" --source "$PWD/home" < "$f" >/dev/null
+          done

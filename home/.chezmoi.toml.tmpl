@@ -14,6 +14,11 @@
 {{- if or (env "CODESPACES") (env "REMOTE_CONTAINERS_IPC") (eq .chezmoi.username "vagrant" "vscode") -}}
 {{-   $ephemeral = true -}}
 {{-   $headless = true -}}
+{{-   $docker = true -}}
+{{- end -}}
+{{- /* also true inside a plain container on Linux (docker run --rm images) */ -}}
+{{- if and (eq .chezmoi.os "linux") (stat "/.dockerenv") -}}
+{{-   $docker = true -}}
 {{- end -}}
 
 {{/* work around unreliable hostname on darwin */}}
@@ -34,6 +39,8 @@
 {{-   else -}}
 {{-     $ephemeral = true -}}
 {{-     $headless = true -}}
+{{- /* warnf logs to stderr; plain template output would land in chezmoi.toml itself. Persisting the no-TTY guess is the trap (audit #7). */ -}}
+{{-     warnf "chezmoi init: no TTY and unknown hostname '%s' — assuming ephemeral+headless and SAVING it to chezmoi.toml. If this is studio/mbair/rpi/pve over SSH, re-run init interactively before real use." $hostname -}}
 {{-   end -}}
 {{- end -}}
 
@@ -89,7 +96,7 @@
     autoPush = {{ eq .chezmoi.os "darwin" }}
 
 [hooks.read-source-state.pre]
-    command = ".local/share/chezmoi/.install-mise.sh"
+    command = ".local/share/chezmoi/.pre-source-bootstrap.sh"
 
 [diff]
     pager = "delta"

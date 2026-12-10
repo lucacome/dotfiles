@@ -33,6 +33,14 @@ case $action in
     ;;
 esac
 
+case $dir in
+  left | down | up | right) ;;
+  *)
+    echo "rex-pane.sh: unknown direction \"$dir\"" >&2
+    exit 2
+    ;;
+esac
+
 aerospace=$(command -v aerospace) || aerospace=/opt/homebrew/bin/aerospace
 [ -x "$aerospace" ] || {
   echo "rex-pane.sh: aerospace not found" >&2

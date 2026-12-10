@@ -50,6 +50,6 @@ killall SystemUIServer Dock Finder 2>/dev/null || true
 # disable spotlight
 defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 64 "<dict><key>enabled</key><false/><key>value</key><dict><key>parameters</key><array><integer>32</integer><integer>49</integer><integer>1048576</integer></array><key>type</key><string>standard</string></dict></dict>"
 
-/System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings -u
+/System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings -u || echo "warning: activateSettings failed (private API); settings apply at next login" >&2
 
 sudo systemsetup -setremotelogin on
