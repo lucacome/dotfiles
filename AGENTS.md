@@ -7,7 +7,7 @@ Guidance for coding agents working in this chezmoi repository
 
 - `.chezmoiroot` contains `home`, so **`home/` is the source state**. Files at
   the repo root (`README.md`, `AGENTS.md`, `.editorconfig`,
-  `.install-mise.sh`) are never applied to `$HOME`.
+  `.pre-source-bootstrap.sh`) are never applied to `$HOME`.
 - Files under `home/` map to `$HOME` through chezmoi's naming rules:
   `dot_` → `.`, `private_` → mode 0600, `executable_` → mode 0755,
   `empty_` → empty file, `.tmpl` → rendered as a Go template. Do not strip or

@@ -5,7 +5,7 @@ macOS and Linux.
 
 The repository root is not the chezmoi source state: `home/` is, via
 `.chezmoiroot`. Top-level files (`README.md`, `AGENTS.md`, `.editorconfig`,
-`.install-mise.sh`) are repo housekeeping and never land in `$HOME`.
+`.pre-source-bootstrap.sh`) are repo housekeeping and never land in `$HOME`.
 
 ## Setup
 
@@ -16,7 +16,7 @@ sh -c "$(curl -fsLS get.chezmoi.io)" -- init --apply lucacome
 The first apply prompts once for the Bitwarden Secrets Manager access token and
 stores it in `~/.config/chezmoi/chezmoi.toml` as `[data].accessToken`.
 
-The pre-source hook (`.install-mise.sh`) installs Homebrew (if missing, macOS
+The pre-source hook (`.pre-source-bootstrap.sh`) installs Homebrew (if missing, macOS
 only), mise, and the `bws` CLI before templates are rendered, because the
 secret templates call `bws`. Remaining mise tools install at the end of the
 same apply. On Linux it uses `sudo` for apt when not already root, and fails
