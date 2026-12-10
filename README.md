@@ -184,7 +184,10 @@ config renders `gxargs` directly.
 package manager. `run_onchange_after_mise.sh.tmpl` re-runs only when the mise
 config changes, regenerates zsh completions, and on ephemeral Linux
 initializes RTK (`rtk init -g --opencode` creates `~/.claude/RTK.md` and the
-OpenCode plugin) when either output is missing.
+OpenCode plugin) when either output is missing, and installs Context7's
+`find-docs` skill (`npx skills add upstash/context7 --skill find-docs --global -y`) when
+missing — ephemeral Linux containers use the `ctx7` CLI skill instead of the
+Context7 MCP server (excluded in `opencode.jsonc.tmpl` on ephemeral Linux).
 
 ### Aliases
 
@@ -192,7 +195,7 @@ Aliases are templated per OS and available tools (`home/dot_aliases.tmpl`):
 
 | Alias | Command |
 |---|---|
-| `update` | Full system update (brew/apt), mise, npm, gh extensions, then `chezmoi update` |
+| `update` | Full system update (brew/apt), mise, npm, gh extensions, then `chezmoi update` and global skills update (`npx -y skills update -g -y`) |
 | `cat` | `bat` / `batcat` |
 | `ls` / `la` / `ll` / `lrt` / `lart` | `eza` variants with git integration (a function, so `ls -t` etc. still work) |
 | `fd` | `fdfind` |

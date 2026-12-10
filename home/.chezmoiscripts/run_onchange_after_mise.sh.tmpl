@@ -31,5 +31,19 @@ if command -v rtk >/dev/null 2>&1 && { [ ! -f "$HOME/.claude/RTK.md" ] || [ ! -f
         exit 1
     fi
 fi
+# Context7 in containers uses the ctx7 CLI skill, not MCP: the MCP entry is
+# excluded on ephemeral Linux (see opencode.jsonc.tmpl) because OAuth sign-in
+# per throwaway container is not worth it, and the CLI works unauthenticated.
+# find-docs runs `npx ctx7@latest` per use, so no global CLI install; node is
+# an ephemeral mise tool installed above. Skipping context7-mcp/context7-cli:
+# the former needs MCP tools, the latter duplicates find-docs. Guard on
+# SKILL.md, not the directory: a copy interrupted mid-install leaves a
+# directory that test -d would fast-path forever.
+if [ ! -f "$HOME/.agents/skills/find-docs/SKILL.md" ]; then
+    if ! npx -y skills add upstash/context7 --skill find-docs --global -y </dev/null; then
+        echo "find-docs skill install failed; retrying on next apply" >&2
+        exit 1
+    fi
+fi
 {{ end }}
 {{ end }}
