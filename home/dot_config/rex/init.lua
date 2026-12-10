@@ -189,7 +189,7 @@ rex.action({
     if focused == nil then error("no focused pane", 0) end
 
     local fx, fy, fw, fh = focused[1], focused[2], focused[3], focused[4]
-    local eps, found = 1e-6, false
+    local eps, found = 0.5, false
     for _, b in ipairs(rects) do
       local x, y, w2, h2 = b.rect[1], b.rect[2], b.rect[3], b.rect[4]
       local touches = {

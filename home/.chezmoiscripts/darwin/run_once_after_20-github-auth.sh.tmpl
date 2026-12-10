@@ -58,8 +58,12 @@ if ! gh api --paginate user/keys --jq '.[].key' 2>/dev/null |
 	fi
 fi
 
-if ssh -T git@github.com 2>&1 | grep -q 'successfully authenticated'; then
+# ssh -T exits 1 even on successful GitHub auth; with pipefail a direct
+# pipeline would fail the test, so capture output and grep that instead.
+ssh_out=$(ssh -T git@github.com 2>&1 || true)
+if printf '%s' "$ssh_out" | grep -q 'successfully authenticated'; then
 	echo "github-auth: ok" >&2
 else
 	echo "github-auth: ssh to github.com failing; run: ssh-add ~/.ssh/id_ed25519_github, then check ~/.ssh/config" >&2
+	exit 1
 fi

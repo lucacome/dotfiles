@@ -1,0 +1,48 @@
+name: checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install chezmoi
+        uses: caseyrogers/chezmoi-action@v1
+        with:
+          version: latest
+
+      - name: Local checks (syntax, JSON, TOML)
+        run: ./check.sh
+
+      - name: Template render tests
+        run: |
+          set -eu
+          for f in $(git ls-files '*.tmpl'); do
+            # Skipped in CI (no BWS token / no TTY there):
+            # - .chezmoi.toml.tmpl: promptStringOnce only exists during
+            #   `chezmoi init`, so it cannot render standalone.
+            # - templates calling bitwardenSecrets: would expand secrets.
+            # - run_once_after_20-github-auth: TTY + gh login side effects.
+            case "$f" in
+              home/.chezmoi.toml.tmpl) echo "skip (init-only): $f"; continue ;;
+              *github-auth*) echo "skip (tty/gh): $f"; continue ;;
+            esac
+            if grep -q 'bitwardenSecrets' "$f"; then
+              echo "skip (secret): $f"
+              continue
+            fi
+            echo "render: $f"
+            chezmoi execute-template < "$f" >/dev/null
+          done

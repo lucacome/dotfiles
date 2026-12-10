@@ -1,18 +1,15 @@
 {{ if eq .osid "linux-debian" "linux-raspbian" "linux-ubuntu" -}}
 
-{{ $packages := list
-     "bat"
-     "curl"
-     "fd-find"
-     "fzf"
-     "git-delta"
-     "git-extras"
-     "git"
-     "jq"
-     "openssh-server"
-     "ripgrep"
-     "units"
-     "zsh" -}}
+{{- $pkg := include "package-lists.toml" | fromToml -}}
+{{- $packages := list -}}
+{{- range $group, $names := $pkg.linux.apt.shared -}}
+{{-   range $names -}}{{- $packages = mustAppend $packages . -}}{{- end -}}
+{{- end -}}
+{{- if .personal -}}
+{{-   range $group, $names := $pkg.linux.apt.personal -}}
+{{-     range $names -}}{{- $packages = mustAppend $packages . -}}{{- end -}}
+{{-   end -}}
+{{- end }}
 
 #!/bin/bash
 
@@ -20,5 +17,5 @@ set -eufo pipefail
 
 # These hosts are root-only for now.
 apt-get update
-apt-get install -y {{ $packages | join " " }}
+apt-get install -y {{ $packages | sortAlpha | uniq | join " " }}
 {{ end -}}

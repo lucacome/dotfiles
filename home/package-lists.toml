@@ -1,0 +1,48 @@
+# Package definitions for macOS and Linux. Edit this file, then run
+# `chezmoi apply`. Plain package names per OS (no logical-tool mapping):
+# the same tool may appear as different names in each list (e.g. `fd` on
+# macOS, `fd-find` on Linux) — keep the lists in sync by hand.
+#
+# Profiles: `shared` installs everywhere, `personal` only on machines
+# where .chezmoi.toml.tmpl sets personal=true (studio, mbair, rpi, pve).
+# The darwin/linux install scripts and dot_config/mise/config.toml.tmpl
+# all render from this file; comments here never reach the targets.
+
+[darwin.brews.shared]
+shell = ["atuin", "eza", "fzf", "oh-my-posh", "zoxide", "zsh"]
+development = ["gh", "git", "git-delta", "git-extras", "hk", "neovim", "ripgrep"]
+gnu = ["coreutils", "findutils", "gawk", "gnu-sed", "gnu-tar", "gnu-units", "grep"]
+utilities = ["age", "bat", "curl", "fd", "gdu", "gnupg", "jq", "jless", "lua", "mole", "pkg-config", "rtk", "step", "tmux", "vim", "wget", "worktrunk"]
+
+[darwin.brews.personal]
+desktop = ["felixkratz/formulae/borders", "nowplaying-cli", "switchaudio-osx"]
+system = ["dockutil", "mas", "pinentry-mac", "smartmontools", "tailscale"]
+
+[darwin.casks.shared]
+utilities = ["ghostty"]
+
+[darwin.casks.personal]
+browsers = ["brave-browser", "vlc"]
+desktop = ["etcher", "homerow", "karabiner-elements", "nikitabobko/tap/aerospace", "raycast", "rustdesk", "sf-symbols", "signal"]
+fonts = ["font-hack-nerd-font", "font-meslo-lg-nerd-font"]
+development = ["visual-studio-code@insiders"]
+
+[linux.apt.shared]
+shell = ["curl", "fzf", "zsh"]
+development = ["git", "git-delta", "git-extras", "ripgrep"]
+utilities = ["bat", "fd-find", "jq", "openssh-server", "units"]
+
+[linux.apt.personal]
+# Personal machines on Linux are headless (rpi, pve); keep empty until needed.
+utilities = []
+
+[linux.mise.personal]
+# Rendered into dot_config/mise/config.toml.tmpl on linux personal machines
+# only. shared mise tools (bitwarden*) live below and apply everywhere.
+development = ["neovim"]
+shell = ["atuin", "eza", "oh-my-posh", "usage", "zoxide"]
+utilities = ["age"]
+
+[mise.shared]
+bitwarden = "latest"
+bitwarden-secrets-manager = { version = "latest", version_prefix = "bws-v" }

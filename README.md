@@ -16,9 +16,15 @@ sh -c "$(curl -fsLS get.chezmoi.io)" -- init --apply lucacome
 The first apply prompts once for the Bitwarden Secrets Manager access token and
 stores it in `~/.config/chezmoi/chezmoi.toml` as `[data].accessToken`.
 
-The pre-source hook (`.install-mise.sh`) installs mise and the `bws` CLI before
-templates are rendered, because the secret templates call `bws`. Remaining mise
-tools install at the end of the same apply.
+The pre-source hook (`.install-mise.sh`) installs Homebrew (if missing, macOS
+only), mise, and the `bws` CLI before templates are rendered, because the
+secret templates call `bws`. Remaining mise tools install at the end of the
+same apply. On Linux it uses `sudo` for apt when not already root, and fails
+if the mise GPG key download comes back empty.
+
+oh-my-zsh itself is a shallow git clone into `~/.oh-my-zsh` by
+`run_onchange_after_ohmyzsh.sh.tmpl` (pulls fast-forward if present, never
+clobbers local edits) — only the plugin archives are chezmoi externals.
 
 Machines are classified in `.chezmoi.toml.tmpl`:
 
@@ -27,12 +33,15 @@ Machines are classified in `.chezmoi.toml.tmpl`:
 | `rpi`, `pve` | headless + personal |
 | `studio`, `mbair` | personal |
 | anything else, on a TTY | prompts for `headless` and `ephemeral` |
-| codespaces, devcontainers, vagrant, no TTY | ephemeral + headless |
+| codespaces, devcontainers, vagrant | ephemeral + headless + docker |
+| anything else, no TTY | ephemeral + headless (guessed and saved — loud warning printed; re-run `chezmoi init` interactively if wrong) |
 
 These flags feed `[data]` (`docker`, `ephemeral`, `headless`, `personal`,
 `osid`) and drive both the templates and `.chezmoiignore.tmpl` — personal-only
 files (`.ssh`, ghostty, tmux, psql) and OS-specific trees are skipped per
-machine.
+machine. `headless` additionally skips GUI configs (ghostty, karabiner,
+aerospace, stablebar, borders, rex, raycast commands); `docker` is true
+inside containers/codespaces.
 
 ## Secrets
 
@@ -69,16 +78,19 @@ nothing secret in `[data]`.
 
 ## What gets installed
 
-- **macOS**: `brew bundle` over the list in
-  `home/.chezmoiscripts/darwin/run_onchange_before_install-packages.sh.tmpl`,
-  plus the App Store build of Bitwarden (Touch ID) via `mas`.
-- **Linux** (Debian, Raspbian, Ubuntu): the apt list in
-  `home/.chezmoiscripts/linux/run_onchange_before_install-packages.sh.tmpl`.
-- **mise** (`~/.config/mise/config.toml.tmpl`): `bitwarden`,
-  `bitwarden-secrets-manager`; Linux also gets `age`, `atuin`, `eza`, `neovim`,
-  `oh-my-posh`, `usage`, `zoxide`.
-- **oh-my-zsh** and the plugin archives (autosuggestions, completions, syntax
-  highlighting) are fetched as chezmoi externals from
+- **macOS**: `brew bundle` over `[darwin.brews]`/`[darwin.casks]` in
+  `home/package-lists.toml` (script:
+  `run_onchange_before_install-packages.sh.tmpl`), plus the App Store build
+  of Bitwarden (Touch ID) via `mas`.
+- **Linux** (Debian, Raspbian, Ubuntu): the apt list in `[linux.apt]` in the
+  same `package-lists.toml`.
+- **mise** (`~/.config/mise/config.toml.tmpl`, rendered from
+  `[mise.shared]` + `[linux.mise.personal]` in `package-lists.toml`):
+  `bitwarden`, `bitwarden-secrets-manager` everywhere; Linux personal
+  machines also get `age`, `atuin`, `eza`, `neovim`, `oh-my-posh`, `usage`,
+  `zoxide`.
+- **oh-my-zsh** is cloned by `run_onchange_after_ohmyzsh.sh.tmpl`; the plugin
+  archives (zsh-completions) are fetched as chezmoi externals from
   `.chezmoiexternal.toml.tmpl`, refreshed weekly. The plugin list is
   `[data].zshPlugins` in `.chezmoi.toml.tmpl`.
 
@@ -95,7 +107,7 @@ nothing secret in `[data]`.
 
 `~/.zshenv` sets `PATH` and locale only, so non-interactive shells (ssh, cron,
 scripts) get the same environment. `~/.zshrc` holds everything interactive:
-oh-my-zsh plugins, 10M-entry shared history, `autocd`/`autopushd`,
+oh-my-zsh plugins, 10k-entry shared history (atuin keeps the long term), `autocd`/`autopushd`,
 `Ctrl+Space` to accept an autosuggestion, fzf defaults, `cdg`, and on macOS the
 `sshl` wrapper that renews the step-issued SSH certificate before connecting.
 `~/.zprofile` loads Homebrew (`HOMEBREW_NO_ANALYTICS`, prefers Homebrew curl).
@@ -105,7 +117,7 @@ oh-my-zsh plugins, 10M-entry shared history, `autocd`/`autopushd`,
 | Tool | Purpose |
 |---|---|
 | [Ghostty](https://ghostty.org/) | Terminal (macOS, personal machines only) |
-| [tmux](https://github.com/tmux/tmux) | Multiplexer; `sesh` for sessions, `o` opens a session picker |
+| [tmux](https://github.com/tmux/tmux) | Multiplexer (personal machines only; Rex covers this role on macOS) |
 
 ### Git
 
@@ -117,7 +129,18 @@ hooks. Note `git maintenance` is scoped to this repo.
 `run_once_after_20-github-auth.sh.tmpl` creates `~/.ssh/id_ed25519_github`,
 logs in with `gh`, and registers that key — it never touches the default
 `~/.ssh/id_ed25519`. The matching `Host github.com` block lives in
-`~/.ssh/config`. Re-run after rotating the key:
+`~/.ssh/config`. The final `ssh -T git@github.com` check exits non-zero on
+failure so the one-shot script retries next apply (note: ssh exits 1 even
+on successful GitHub auth, so the script greps captured output rather than
+piping under `pipefail`).
+
+Git commit signing uses a separate key, `~/.ssh/id_ed25519_github_signing`,
+referenced by `user.signingkey` in `~/.config/git/config`. It is **not**
+created by any script — copy it manually to each new personal machine
+(TODO: fetch it from Bitwarden (bw) instead of BWS so it can be rendered by
+template; not decided yet — don't re-flag as missing).
+
+Re-run after rotating the key:
 
 ```sh
 chezmoi state delete-bucket --bucket=scriptState && chezmoi apply
@@ -137,7 +160,13 @@ chezmoi state delete-bucket --bucket=scriptState && chezmoi apply
 `rex-pane.sh` sends the direction keys to Rex panes when Rex is frontmost and
 falls through to AeroSpace otherwise. System defaults and the Dock are set by
 `run_onchange_after_configure-defaults.sh` and
-`run_onchange_after_configure-dock.sh`.
+`run_onchange_after_configure-dock.sh`. Note `configure-defaults.sh` enables
+Remote Login (`systemsetup -setremotelogin on`) on every changed apply.
+
+GNU tools: interactive shells get them via the oh-my-zsh `gnu-utils` plugin
+(hashes `gxargs`→`xargs` etc. when the `g*` binaries exist — `findutils` is
+in `[darwin.brews.shared]`). Git aliases run under `sh`, so the macOS git
+config renders `gxargs` directly.
 
 ### Tool management
 
@@ -164,10 +193,12 @@ On the Proxmox host `pve` there are also `update-apps` and `update-lxcs`.
 ```sh
 home/                          # chezmoi source state (see .chezmoiroot)
 ├── .chezmoi.toml.tmpl         # config template: prompts, [data], plugins, git
-├── .chezmoiexternal.toml.tmpl # oh-my-zsh + plugin archives, tpm
+├── .chezmoiexternal.toml.tmpl # plugin archives (zsh-completions, tpm)
+├── package-lists.toml         # brew/apt/mise lists rendered by install scripts
 ├── .chezmoiignore.tmpl        # per-OS / per-profile exclusions
 ├── .chezmoiscripts/
 │   ├── run_onchange_after_mise.sh.tmpl
+│   ├── run_onchange_after_ohmyzsh.sh.tmpl  # clone/pull oh-my-zsh
 │   ├── darwin/                # brew bundle, defaults, dock, github auth, step CA
 │   └── linux/                 # apt packages, chsh
 ├── bin/                       # rex-pane.sh
@@ -188,8 +219,12 @@ home/                          # chezmoi source state (see .chezmoiroot)
     ├── oh-my-posh/            # prompt theme
     ├── private_karabiner/     # keyboard config
     ├── stablebar/             # menu bar
-    └── tmux/                  # config + sesh picker script
+    └── tmux/                  # tmux.conf (tpm plugins)
 ```
+
+Local checks before committing: `./check.sh` (script syntax + JSON/TOML
+validation). Template rendering is verified with `chezmoi diff` after any
+`.tmpl` change (see AGENTS.md).
 
 See [AGENTS.md](AGENTS.md) for the editing workflow, chezmoi naming rules, and
 what to check before committing.

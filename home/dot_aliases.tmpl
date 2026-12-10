@@ -57,6 +57,7 @@ alias sed=gsed
 alias grep='ggrep --color=auto'
 alias tar=gtar
 {{- end }}
+{{- /* gxargs→xargs is handled by the oh-my-zsh gnu-utils plugin (hashed, not aliased); findutils is in the brew list. */ -}}
 {{- if lookPath "gawk" }}
 alias awk=gawk
 {{- end }}

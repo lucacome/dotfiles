@@ -29,3 +29,14 @@ raycast-commands
 .ssh/**
 .config/tmux
 {{ end }}
+
+{{ if .headless }}
+.config/ghostty
+.config/ghostty/**
+.config/karabiner
+.config/aerospace
+.config/stablebar
+.config/borders
+.config/rex
+raycast-commands
+{{ end }}

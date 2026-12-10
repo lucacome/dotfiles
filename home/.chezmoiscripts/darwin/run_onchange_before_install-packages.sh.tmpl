@@ -2,65 +2,27 @@
 
 set -eufo pipefail
 
-{{ $brews := list
-    "age"
-    "atuin"
-    "bat"
-    "curl"
-    "dockutil"
-    "eza"
-    "fd"
-    "felixkratz/formulae/borders"
-    "fzf"
-    "gawk"
-    "gdu"
-    "gh"
-    "git-delta"
-    "git-extras"
-    "git"
-    "gnu-sed"
-    "gnu-tar"
-    "gnu-units"
-    "gnupg"
-    "grep"
-    "hk"
-    "jless"
-    "jq"
-    "lua"
-    "mas"
-    "mole"
-    "neovim"
-    "nowplaying-cli"
-    "oh-my-posh"
-    "pinentry-mac"
-    "pkg-config"
-    "ripgrep"
-    "rtk"
-    "smartmontools"
-    "step"
-    "switchaudio-osx"
-    "tailscale"
-    "tmux"
-    "vim"
-    "wget"
-    "worktrunk"
-    "zoxide"
-    "zsh" -}}
-{{ $casks := list
-    "balenaetcher"
-    "brave-browser"
-    "font-hack-nerd-font"
-    "font-meslo-lg-nerd-font"
-    "ghostty"
-    "homerow"
-    "karabiner-elements"
-    "nikitabobko/tap/aerospace"
-    "raycast"
-    "rustdesk"
-    "sf-symbols"
-    "signal"
-    "visual-studio-code@insiders"
-    "vlc" -}}
+# Package lists live in ~/package-lists.toml (chezmoi source: package-lists.toml);
+# editing that file changes this script's hash, so run_onchange re-runs then.
+{{- $pkg := include "package-lists.toml" | fromToml -}}
+{{- $brews := list -}}
+{{- range $group, $names := $pkg.darwin.brews.shared -}}
+{{-   range $names -}}{{- $brews = mustAppend $brews . -}}{{- end -}}
+{{- end -}}
+{{- if .personal -}}
+{{-   range $group, $names := $pkg.darwin.brews.personal -}}
+{{-     range $names -}}{{- $brews = mustAppend $brews . -}}{{- end -}}
+{{-   end -}}
+{{- end -}}
+{{- $casks := list -}}
+{{- range $group, $names := $pkg.darwin.casks.shared -}}
+{{-   range $names -}}{{- $casks = mustAppend $casks . -}}{{- end -}}
+{{- end -}}
+{{- if .personal -}}
+{{-   range $group, $names := $pkg.darwin.casks.personal -}}
+{{-     range $names -}}{{- $casks = mustAppend $casks . -}}{{- end -}}
+{{-   end -}}
+{{- end }}
 
 brew bundle --force --file=/dev/stdin <<EOF
 {{ range ($brews | sortAlpha | uniq) -}}
