@@ -88,19 +88,13 @@
 {{- end }}
 
 {{- /* BSD xargs lacks -r; gxargs (findutils, brew bundle) is the GNU xargs on darwin. Git aliases run under sh, so the gnu-utils plugin hash never reaches them. */ -}}
-{{- if eq .chezmoi.os "darwin" }}
+{{- $xargs := "xargs" -}}
+{{- if eq .chezmoi.os "darwin" }}{{- $xargs = "gxargs" -}}{{- end }}
 [alias]
 	fetch-all = "!git fetch --all --prune --prune-tags"
-	update-all = "!f() { git fetch --all --prune --prune-tags; git branch --omit-empty --format='%(if:equals=gone)%(upstream:track,nobracket)%(then)%(refname:short)%(end)' | gxargs -r git branch -D; git merge --ff-only '@{u}'; }; f"
+	update-all = "!f() { git fetch --all --prune --prune-tags; git branch --omit-empty --format='%(if:equals=gone)%(upstream:track,nobracket)%(then)%(refname:short)%(end)' | {{ $xargs }} -r git branch -D; git merge --ff-only '@{u}'; }; f"
 	cis = commit --signoff
-	new = "!f() { git ls-files -z --others --exclude-standard | gxargs -0 -r -n1 git -c diff.mnemonicPrefix=false --no-pager diff --no-index -- /dev/null | \"$(git var GIT_PAGER)\"; }; f"
-{{- else }}
-[alias]
-	fetch-all = "!git fetch --all --prune --prune-tags"
-	update-all = "!f() { git fetch --all --prune --prune-tags; git branch --omit-empty --format='%(if:equals=gone)%(upstream:track,nobracket)%(then)%(refname:short)%(end)' | xargs -r git branch -D; git merge --ff-only '@{u}'; }; f"
-	cis = commit --signoff
-	new = "!f() { git ls-files -z --others --exclude-standard | xargs -0 -r -n1 git -c diff.mnemonicPrefix=false --no-pager diff --no-index -- /dev/null | \"$(git var GIT_PAGER)\"; }; f"
-{{- end }}
+	new = "!f() { git ls-files -z --others --exclude-standard | {{ $xargs }} -0 -r -n1 git -c diff.mnemonicPrefix=false --no-pager diff --no-index -- /dev/null | \"$(git var GIT_PAGER)\"; }; f"
 
 [maintenance]
 	repo = ~/.local/share/chezmoi
