@@ -36,7 +36,8 @@ jobs:
           set -eu
           # Standalone execute-template has no [data]; give it a minimal
           # fake config so templates referencing .personal/.headless/etc.
-          # render. Values are dummy (no secrets involved).
+          # render. Values are dummy (no secrets involved). --config is
+          # passed explicitly: CHEZMOI_CONFIG was silently ignored in CI.
           mkdir -p "$RUNNER_TEMP/chezmoi"
           cat > "$RUNNER_TEMP/chezmoi/chezmoi.toml" <<'EOF'
           [data]
@@ -46,7 +47,8 @@ jobs:
               docker = false
               osid = "linux-debian"
           EOF
-          export CHEZMOI_CONFIG="$RUNNER_TEMP/chezmoi/chezmoi.toml"
+          chezmoi --version
+          echo "personal=$(chezmoi execute-template --config "$RUNNER_TEMP/chezmoi/chezmoi.toml" '{{ .personal }}')"
           for f in $(git ls-files '*.tmpl'); do
             # Skipped in CI (no BWS token / no TTY there):
             # - .chezmoi.toml.tmpl: promptStringOnce only exists during
@@ -62,5 +64,5 @@ jobs:
               continue
             fi
             echo "render: $f"
-            chezmoi execute-template < "$f" >/dev/null
+            chezmoi execute-template --config "$RUNNER_TEMP/chezmoi/chezmoi.toml" < "$f" >/dev/null
           done
