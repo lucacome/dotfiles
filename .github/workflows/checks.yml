@@ -19,9 +19,14 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Install chezmoi
-        uses: caseyrogers/chezmoi-action@v1
-        with:
-          version: latest
+        run: |
+          if [ "$RUNNER_OS" = "macOS" ]; then
+            brew install chezmoi
+          else
+            sh -c "$(curl -fsLS get.chezmoi.io)" -- -b "$HOME/.local/bin"
+            echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          fi
+          chezmoi --version
 
       - name: Local checks (syntax, JSON, TOML)
         run: ./check.sh
