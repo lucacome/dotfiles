@@ -39,8 +39,8 @@
 {{-   else -}}
 {{-     $ephemeral = true -}}
 {{-     $headless = true -}}
-{{- /* stdout here lands in chezmoi's log; persisting the no-TTY guess is the trap (audit #7) */ -}}
-{{-     printf "\n*** chezmoi init: no TTY and unknown hostname '%s' — assuming ephemeral+headless and SAVING it to chezmoi.toml. If this is studio/mbair/rpi/pve over SSH, re-run init interactively before real use. ***\n" $hostname | print -}}
+{{- /* warnf logs to stderr; plain template output would land in chezmoi.toml itself. Persisting the no-TTY guess is the trap (audit #7). */ -}}
+{{-     warnf "chezmoi init: no TTY and unknown hostname '%s' — assuming ephemeral+headless and SAVING it to chezmoi.toml. If this is studio/mbair/rpi/pve over SSH, re-run init interactively before real use." $hostname -}}
 {{-   end -}}
 {{- end -}}
 

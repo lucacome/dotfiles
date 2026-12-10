@@ -23,8 +23,9 @@ same apply. On Linux it uses `sudo` for apt when not already root, and fails
 if the mise GPG key download comes back empty.
 
 oh-my-zsh itself is a shallow git clone into `~/.oh-my-zsh` by
-`run_onchange_after_ohmyzsh.sh.tmpl` (pulls fast-forward if present, never
-clobbers local edits) — only the plugin archives are chezmoi externals.
+`run_onchange_after_ohmyzsh.sh.tmpl` (clones once if missing, never touches
+an existing clone — updates are manual, e.g. `omz update`) — only the
+plugin archives are chezmoi externals.
 
 Machines are classified in `.chezmoi.toml.tmpl`:
 

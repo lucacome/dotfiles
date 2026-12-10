@@ -33,7 +33,10 @@ cask "{{ . }}"
 {{ end -}}
 EOF
 
+{{- if .personal }}
 # Bitwarden must stay the App Store build for Touch ID. Keep it out of
 # brew bundle so a missing App Store sign-in does not abort the whole apply.
+# `mas` itself is personal-only (package-lists.toml), so gate on .personal.
 mas install 1352778147 ||
 	echo "mas: sign in to the App Store, then run 'mas install 1352778147'" >&2
+{{- end }}

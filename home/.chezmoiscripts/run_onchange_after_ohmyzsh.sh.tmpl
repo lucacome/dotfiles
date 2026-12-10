@@ -4,13 +4,10 @@ set -eufo pipefail
 
 # oh-my-zsh is a plain git clone ($ZSH), not a chezmoi external: dot_zshrc
 # sources $ZSH/oh-my-zsh.sh on every start, so a fresh machine needs the
-# repo on disk before the first shell. Safe to re-run: skip if present,
-# fast-forward if it is a git repo, never clobber local edits.
+# repo on disk before the first shell. Clone-once only: if it is already
+# there, leave it alone (updates are manual, e.g. `omz update`).
 dest="$HOME/.oh-my-zsh"
 if [ -f "$dest/oh-my-zsh.sh" ]; then
-    if [ -d "$dest/.git" ]; then
-        git -C "$dest" pull --ff-only >/dev/null 2>&1 || echo "oh-my-zsh: pull failed (offline? dirty tree?); continuing" >&2
-    fi
     exit 0
 fi
 if [ -e "$dest" ]; then

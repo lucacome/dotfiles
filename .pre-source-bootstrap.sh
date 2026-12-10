@@ -18,11 +18,23 @@ require_sudo() {
 }
 
 # Darwin only: ensure brew is on PATH before any brew use (mise install or
-# the bws link below), even when mise already exists.
+# the bws link below), even when mise already exists. Try the known install
+# prefixes FIRST: the hook's PATH may lack brew while brew is already
+# installed, and the official installer aborts (non-zero) on an existing
+# install — under set -e that would kill the bootstrap before shellenv.
 ensure_brew() {
-    if ! type brew >/dev/null 2>&1; then
-        /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+    if type brew >/dev/null 2>&1; then
+        return 0
     fi
+    if [ -x /opt/homebrew/bin/brew ]; then
+        eval "$(/opt/homebrew/bin/brew shellenv)"
+        return 0
+    fi
+    if [ -x /usr/local/bin/brew ]; then
+        eval "$(/usr/local/bin/brew shellenv)"
+        return 0
+    fi
+    /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
     if ! type brew >/dev/null 2>&1; then
         if [ -x /opt/homebrew/bin/brew ]; then
             eval "$(/opt/homebrew/bin/brew shellenv)"

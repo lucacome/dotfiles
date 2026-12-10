@@ -1,3 +1,6 @@
+{{- /* Render-time data only (included by the install scripts / mise config); never deployed to $HOME. */ -}}
+package-lists.toml
+
 {{ if ne .chezmoi.os "darwin" }}
 .chezmoiscripts/darwin/**
 .config/karabiner
