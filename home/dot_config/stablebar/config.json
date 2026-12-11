@@ -1,10 +1,11 @@
 {
-  "$schema": "https://raw.githubusercontent.com/stablebox/StableBar/v0.21.0/stablebar.schema.json",
+  "$schema": "https://raw.githubusercontent.com/stablebox/StableBar/v0.22.0/stablebar.schema.json",
   "theme": {
     "id": "clear"
   },
   "bar": {
     "offset": 0,
+    "motion": "subtle",
     "menuBarRevealDelay": 500,
     "keepNotificationsClear": true
   },
@@ -90,7 +91,10 @@
           },
           {
             "field": "text",
-            "type": "field"
+            "type": "field",
+            "style": {
+              "minWidth": 30
+            }
           },
           {
             "type": "symbol",
@@ -163,7 +167,10 @@
       "details": true,
       "id": "widget-7b1aee0d",
       "position": "right",
-      "type": "network"
+      "type": "network",
+      "style": {
+        "minWidth": 186
+      }
     },
     {
       "id": "widget-408596d2",
