@@ -195,7 +195,7 @@ Aliases are templated per OS and available tools (`home/dot_aliases.tmpl`):
 
 | Alias | Command |
 |---|---|
-| `update` | Full system update (brew/apt), mise, npm, gh extensions, then `chezmoi update` and global skills update (`npx -y skills update -g -y`) |
+| `update` | Full system update (brew/apt), mise, npm, gh extensions, then `chezmoi update` and global skills update (`npx -y -q skills update -g -y`) |
 | `cat` | `bat` / `batcat` |
 | `ls` / `la` / `ll` / `lrt` / `lart` | `eza` variants with git integration (a function, so `ls -t` etc. still work) |
 | `fd` | `fdfind` |
