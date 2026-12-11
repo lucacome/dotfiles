@@ -10,6 +10,8 @@
 {{- else -}}
 {{-   $coder = "/opt/homebrew/bin/coder" -}}
 {{- end -}}
+# Added by "rex terminfo setup". Remove it with "rex terminfo remove".
+Include "{{ .chezmoi.homeDir }}/.config/rex/ssh_config"
 # --- START CODER INCLUDE CODER-REMOTE ---
 # Managed by the Coder extension for VS Code and its forks.
 # Moves back to the top on connect; override options via coder.sshConfig.
