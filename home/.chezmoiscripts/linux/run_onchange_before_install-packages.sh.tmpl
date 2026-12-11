@@ -9,7 +9,7 @@
 {{-   range $group, $names := $pkg.linux.apt.personal -}}
 {{-     range $names -}}{{- $packages = mustAppend $packages . -}}{{- end -}}
 {{-   end -}}
-{{- end }}
+{{- end -}}
 
 #!/bin/bash
 
