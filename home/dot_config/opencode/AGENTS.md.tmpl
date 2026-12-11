@@ -76,7 +76,10 @@ non-personal hosts per `home/.chezmoiignore.tmpl`):
   `rex` skill, then
   `rex split -b "$REX_BLOCK" --split=below --label NAME -- CMD` or
   `rex window new NAME -c "$PWD" -- CMD`, and read output with
-  `rex capture -b "$REX_BLOCK" --trim`. Never `rex send` into my pane.
+  `rex capture -b BLOCK --trim` (BLOCK = the new pane's id). Never
+  `rex send` into my pane. To also learn the exit status, launch
+  `rex split --wait ...` from a background shell — `--wait` alone in a
+  foreground call blocks until CMD exits.
 
 ## Safety
 
@@ -129,3 +132,6 @@ would cause no mistake, and any line you have ignored twice.
   (`session.move`) — the agent shell is non-interactive, so wt's shell hook
   never loads and a child shell's `cd` doesn't move the session; don't
   silently fall back to absolute paths.
+- Rule: a long-running command belongs in a rex pane launched with `--wait`
+  from a background shell — a bare background shell loses the pane, and
+  `--wait` in a foreground call hangs the turn until the command exits.
