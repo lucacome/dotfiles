@@ -143,9 +143,15 @@ jobs:
           render darwin-personal home/dot_config/opencode/opencode.jsonc.tmpl '"context7"' present
           render linux-ephemeral home/dot_config/opencode/AGENTS.md.tmpl '## Context7' absent
           render linux-personal home/dot_config/opencode/AGENTS.md.tmpl '## Context7' present
-          # Derived brew prefix reaches zprofile.
-          render darwin-personal home/dot_zprofile.tmpl '/opt/homebrew/bin/brew shellenv' present
-          render darwin-intel home/dot_zprofile.tmpl '/usr/local/bin/brew shellenv' present
+          # Brew selection is existence-gated against the runner filesystem
+          # (verified saved prefix, else standard prefixes, else PATH), so
+          # these only hold where Homebrew is installed. The intel case
+          # proves a stale saved prefix (/usr/local, absent here) is rejected
+          # and the standard prefix rediscovered.
+          if [ "$(uname)" = Darwin ]; then
+            render darwin-personal home/dot_zprofile.tmpl '/opt/homebrew/bin/brew shellenv' present
+            render darwin-intel home/dot_zprofile.tmpl '/opt/homebrew/bin/brew shellenv' present
+          fi
           # Debian family: apt install script + update alias. dot_zshrc is
           # excluded here: it expands a Bitwarden secret at render time.
           render linux-personal home/.chezmoiscripts/linux/run_onchange_before_install-packages.sh.tmpl 'apt-get install' present

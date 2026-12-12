@@ -231,7 +231,7 @@ PROMPT="%{$fg[white]%}%n@%{$fg[green]%}%m%{$reset_color%} ${PROMPT}"
 {{ end }}
 
 {{- if .debianFamily }}
-unalias age
+unalias age 2>/dev/null || true
 {{- end }}
 
 {{- /* vim: set filetype=zsh: */}}

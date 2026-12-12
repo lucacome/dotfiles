@@ -1,6 +1,11 @@
+{{- /* Saved prefix is frozen at init and can go stale; verify it exists, else rediscover the standard prefixes, else PATH. */ -}}
 {{- $brew := "" -}}
-{{- if .brewPrefix -}}
+{{- if and .brewPrefix (stat (printf "%s/bin/brew" .brewPrefix)) -}}
 {{-   $brew = printf "%s/bin/brew" .brewPrefix -}}
+{{- else if stat "/opt/homebrew/bin/brew" -}}
+{{-   $brew = "/opt/homebrew/bin/brew" -}}
+{{- else if stat "/usr/local/bin/brew" -}}
+{{-   $brew = "/usr/local/bin/brew" -}}
 {{- else -}}
 {{-   $brew = lookPath "brew" -}}
 {{- end -}}
