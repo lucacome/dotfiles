@@ -44,7 +44,7 @@
 {{-   end -}}
 {{- end -}}
 
-{{/* Derived predicates: consumers read these instead of re-deriving OS/profile combos (see GLOSSARY.md). Brew prefix is a constant: every personal Mac is Apple Silicon. */}}
+{{/* Derived predicates: consumers read these instead of re-deriving OS/profile combos (see GLOSSARY.md). Brew prefix is a constant: every personal Mac is Apple Silicon (no Intel prefix, brew --prefix, or lookPath discovery — don't re-add). */}}
 {{- $ephemeralLinux := and (eq .chezmoi.os "linux") $ephemeral -}}
 {{- $debianFamily := or (eq $osID "linux-debian") (eq $osID "linux-raspbian") (eq $osID "linux-ubuntu") -}}
 {{- $brewPrefix := "" -}}

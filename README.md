@@ -49,7 +49,9 @@ in the environments the template detects — Codespaces/remote containers
 Linux with `/.dockerenv` present. Unrecognized containers without
 `/.dockerenv` leave `docker=false`. Machines initialized before the
 derived fields existed must re-run `chezmoi init` once before applying
-this revision; until then templates fail with a missing-key error.
+this revision; until then templates fail with a missing-key error. All
+personal Macs are Apple Silicon, so `brewPrefix` is `/opt/homebrew` on
+darwin by definition.
 
 ## Secrets
 
