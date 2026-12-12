@@ -4,8 +4,9 @@ Personal dotfiles managed with [chezmoi](https://www.chezmoi.io/), targeting
 macOS and Linux.
 
 The repository root is not the chezmoi source state: `home/` is, via
-`.chezmoiroot`. Top-level files (`README.md`, `AGENTS.md`, `.editorconfig`,
-`.pre-source-bootstrap.sh`) are repo housekeeping and never land in `$HOME`.
+`.chezmoiroot`. Top-level files (`README.md`, `AGENTS.md`, `GLOSSARY.md`,
+`.editorconfig`, `.pre-source-bootstrap.sh`) are repo housekeeping and never
+land in `$HOME`.
 
 ## Setup
 
@@ -38,7 +39,8 @@ Machines are classified in `.chezmoi.toml.tmpl`:
 | anything else, no TTY | ephemeral + headless (guessed and saved — loud warning printed; re-run `chezmoi init` interactively if wrong) |
 
 These flags feed `[data]` (`docker`, `ephemeral`, `headless`, `personal`,
-`osid`) and drive both the templates and `.chezmoiignore.tmpl` — personal-only
+`osid`, plus derived `ephemeralLinux`, `debianFamily`, and `brewPrefix`)
+and drive both the templates and `.chezmoiignore.tmpl` — personal-only
 files (`.ssh`, ghostty, tmux config, psql) and OS-specific trees are skipped per
 machine. `headless` additionally skips GUI configs (ghostty, karabiner,
 aerospace, stablebar, borders, rex, raycast commands); `docker` is true only
@@ -97,8 +99,9 @@ nothing secret in `[data]`.
   initialized without a TTY) additionally get `node`, `opencode`, `rtk`.
 - **oh-my-zsh** is cloned by `run_onchange_after_ohmyzsh.sh.tmpl`; the plugin
   archives (zsh-completions) are fetched as chezmoi externals from
-  `.chezmoiexternal.toml.tmpl`, refreshed weekly. The plugin list is
-  `[data].zshPlugins` in `.chezmoi.toml.tmpl`.
+  `.chezmoiexternal.toml.tmpl`, refreshed weekly. The plugin list lives
+  inline in `dot_zshrc.tmpl`, with tool-dependent plugins gated by
+  render-time `lookPath`.
 
 ## Contents
 
@@ -106,7 +109,7 @@ nothing secret in `[data]`.
 
 | Tool | Purpose |
 |---|---|
-| [Zsh](https://www.zsh.org/) + [Oh My Zsh](https://ohmyz.sh/) | Shell, plugins from `[data].zshPlugins` |
+| [Zsh](https://www.zsh.org/) + [Oh My Zsh](https://ohmyz.sh/) | Shell, oh-my-zsh plugins listed in `.zshrc` |
 | [oh-my-posh](https://ohmyposh.dev/) | Prompt theme (`shell_theme.omp.json`) |
 | [Atuin](https://atuin.sh/) | Shell history with sync (`disable-up-arrow`) |
 | [zoxide](https://github.com/ajeetdsouza/zoxide) | `cd` replacement (`ZOXIDE_CMD_OVERRIDE=cd`) |
@@ -207,7 +210,7 @@ On the Proxmox host `pve` there are also `update-apps` and `update-lxcs`.
 
 ```sh
 home/                          # chezmoi source state (see .chezmoiroot)
-├── .chezmoi.toml.tmpl         # config template: prompts, [data], plugins, git
+├── .chezmoi.toml.tmpl         # config template: prompts, [data], git
 ├── .chezmoiexternal.toml.tmpl # plugin archives (zsh-completions, tpm)
 ├── package-lists.toml         # brew/apt/mise lists rendered by install scripts
 ├── .chezmoiignore.tmpl        # per-OS / per-profile exclusions

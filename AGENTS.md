@@ -18,9 +18,11 @@ Guidance for coding agents working in this chezmoi repository
   both before adding a file: an ignored path silently never deploys on that
   host.
 - `[data]` available to templates is defined in `home/.chezmoi.toml.tmpl`:
-  `docker`, `ephemeral`, `headless`, `personal`, `osid`, `accessToken`,
-  `zshPlugins`. Use `eq .chezmoi.os "darwin"` / `eq .osid "linux-debian"`
-  rather than hand-rolling OS checks.
+  `docker`, `ephemeral`, `headless`, `personal`, `osid`,
+  `ephemeralLinux`, `debianFamily`, `brewPrefix`, `accessToken`. Prefer
+  `.ephemeralLinux` / `.debianFamily` over hand-rolled OS checks; use
+  `eq .chezmoi.os "darwin"` for plain OS checks. New fields require one
+  `chezmoi init` re-run on existing machines (missing keys fail loudly).
 
 ## Edit source state, never `$HOME`
 
