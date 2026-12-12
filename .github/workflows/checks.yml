@@ -91,17 +91,6 @@ jobs:
               debianFamily = false
               brewPrefix = "/opt/homebrew"
           EOF
-          cat > "$RUNNER_TEMP/chezmoi/darwin-intel.toml" <<'EOF'
-          [data]
-              personal = true
-              ephemeral = false
-              headless = false
-              docker = false
-              osid = "darwin"
-              ephemeralLinux = false
-              debianFamily = false
-              brewPrefix = "/usr/local"
-          EOF
           cat > "$RUNNER_TEMP/chezmoi/linux-personal.toml" <<'EOF'
           [data]
               personal = true
@@ -143,14 +132,10 @@ jobs:
           render darwin-personal home/dot_config/opencode/opencode.jsonc.tmpl '"context7"' present
           render linux-ephemeral home/dot_config/opencode/AGENTS.md.tmpl '## Context7' absent
           render linux-personal home/dot_config/opencode/AGENTS.md.tmpl '## Context7' present
-          # Brew selection is existence-gated against the runner filesystem
-          # (verified saved prefix, else standard prefixes, else PATH), so
-          # these only hold where Homebrew is installed. The intel case
-          # proves a stale saved prefix (/usr/local, absent here) is rejected
-          # and the standard prefix rediscovered.
+          # zprofile guards on brew actually existing, so this only holds
+          # where Homebrew is installed (macOS runners).
           if [ "$(uname)" = Darwin ]; then
             render darwin-personal home/dot_zprofile.tmpl '/opt/homebrew/bin/brew shellenv' present
-            render darwin-intel home/dot_zprofile.tmpl '/opt/homebrew/bin/brew shellenv' present
           fi
           # Debian family: apt install script + update alias. dot_zshrc is
           # excluded here: it expands a Bitwarden secret at render time.

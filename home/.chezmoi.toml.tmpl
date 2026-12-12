@@ -44,16 +44,12 @@
 {{-   end -}}
 {{- end -}}
 
-{{/* Derived predicates: consumers read these instead of re-deriving OS/profile combos (see GLOSSARY.md). Brew prefix is frozen at init; re-init refreshes it. */}}
+{{/* Derived predicates: consumers read these instead of re-deriving OS/profile combos (see GLOSSARY.md). Brew prefix is a constant: every personal Mac is Apple Silicon. */}}
 {{- $ephemeralLinux := and (eq .chezmoi.os "linux") $ephemeral -}}
 {{- $debianFamily := or (eq $osID "linux-debian") (eq $osID "linux-raspbian") (eq $osID "linux-ubuntu") -}}
 {{- $brewPrefix := "" -}}
 {{- if eq .chezmoi.os "darwin" -}}
-{{-   if stat "/opt/homebrew/bin/brew" -}}
-{{-     $brewPrefix = "/opt/homebrew" -}}
-{{-   else if stat "/usr/local/bin/brew" -}}
-{{-     $brewPrefix = "/usr/local" -}}
-{{-   end -}}
+{{-   $brewPrefix = "/opt/homebrew" -}}
 {{- end -}}
 
 [data]

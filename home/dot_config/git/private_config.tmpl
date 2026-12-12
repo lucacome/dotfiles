@@ -1,14 +1,5 @@
 {{- /* Real email lives in Bitwarden Secrets Manager, never in the repo. */ -}}
 {{- $email := (bitwardenSecrets "8a498b41-0fcd-42c1-86ef-b3f70008f849" .accessToken).value | trim -}}
-{{- /* gh path: verified brew-prefix path, else PATH, else Apple-Silicon default (same rule as zprofile/ssh). */ -}}
-{{- $gh := "" -}}
-{{- if and .brewPrefix (stat (printf "%s/bin/gh" .brewPrefix)) -}}
-{{-   $gh = printf "%s/bin/gh" .brewPrefix -}}
-{{- else if lookPath "gh" -}}
-{{-   $gh = lookPath "gh" -}}
-{{- else -}}
-{{-   $gh = "/opt/homebrew/bin/gh" -}}
-{{- end -}}
 [user]
 	name = Luca Comellini
 	email = {{ $email | quote }}
@@ -116,11 +107,11 @@
 {{- if eq .chezmoi.os "darwin" }}
 [credential "https://github.com"]
 	helper =
-	helper = !{{ $gh }} auth git-credential
+	helper = !{{ .brewPrefix }}/bin/gh auth git-credential
 
 [credential "https://gist.github.com"]
 	helper =
-	helper = !{{ $gh }} auth git-credential
+	helper = !{{ .brewPrefix }}/bin/gh auth git-credential
 {{- end }}
 
 [help]
