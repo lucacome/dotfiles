@@ -21,7 +21,7 @@
 {{- end }}
 {{- end }}
 {{- end }}
-{{- if and (eq .chezmoi.os "linux") .ephemeral }}
+{{- if .ephemeralLinux }}
 {{- range $group, $names := $pkg.linux.mise.ephemeral }}
 {{- range $names }}
 {{ . }} = "latest"

@@ -1,8 +1,6 @@
 {{- $brew := "" -}}
-{{- if stat "/opt/homebrew/bin/brew" -}}
-{{-   $brew = "/opt/homebrew/bin/brew" -}}
-{{- else if stat "/usr/local/bin/brew" -}}
-{{-   $brew = "/usr/local/bin/brew" -}}
+{{- if .brewPrefix -}}
+{{-   $brew = printf "%s/bin/brew" .brewPrefix -}}
 {{- else -}}
 {{-   $brew = lookPath "brew" -}}
 {{- end -}}

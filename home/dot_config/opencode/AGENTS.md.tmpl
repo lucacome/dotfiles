@@ -91,7 +91,7 @@ non-personal hosts per `home/.chezmoiignore.tmpl`):
   `git status` and the diff.
 
 {{/* Ephemeral Linux containers have no Context7 MCP server (see opencode.jsonc.tmpl); they use the find-docs CLI skill instead, installed by run_onchange_after_mise. Other ephemeral hosts keep MCP. */}}
-{{ if not (and .ephemeral (eq .chezmoi.os "linux")) }}
+{{ if not .ephemeralLinux }}
 ## Context7
 
 <!-- context7 -->

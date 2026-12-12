@@ -48,7 +48,9 @@ jobs:
               headless = false
               docker = false
               osid = "linux-debian"
-              zshPlugins = ["git"]
+              ephemeralLinux = false
+              debianFamily = true
+              brewPrefix = "/opt/homebrew"
           EOF
           chezmoi --version
           echo "personal=$(chezmoi execute-template --config "$RUNNER_TEMP/chezmoi/chezmoi.toml" --source "$PWD/home" '{{ .personal }}')"
@@ -69,3 +71,89 @@ jobs:
             echo "render: $f"
             chezmoi execute-template --config "$RUNNER_TEMP/chezmoi/chezmoi.toml" --source "$PWD/home" < "$f" >/dev/null
           done
+
+      # Derived [data] fields (ephemeralLinux/debianFamily/brewPrefix) drive
+      # different rendered output per machine profile. .chezmoi.os comes from
+      # the runner, so presence assertions that also need a matching OS are
+      # guarded by uname; data-field-only assertions run on both runners.
+      - name: Machine-profile render matrix
+        run: |
+          set -eu
+          mkdir -p "$RUNNER_TEMP/chezmoi"
+          cat > "$RUNNER_TEMP/chezmoi/darwin-personal.toml" <<'EOF'
+          [data]
+              personal = true
+              ephemeral = false
+              headless = false
+              docker = false
+              osid = "darwin"
+              ephemeralLinux = false
+              debianFamily = false
+              brewPrefix = "/opt/homebrew"
+          EOF
+          cat > "$RUNNER_TEMP/chezmoi/darwin-intel.toml" <<'EOF'
+          [data]
+              personal = true
+              ephemeral = false
+              headless = false
+              docker = false
+              osid = "darwin"
+              ephemeralLinux = false
+              debianFamily = false
+              brewPrefix = "/usr/local"
+          EOF
+          cat > "$RUNNER_TEMP/chezmoi/linux-personal.toml" <<'EOF'
+          [data]
+              personal = true
+              ephemeral = false
+              headless = false
+              docker = false
+              osid = "linux-debian"
+              ephemeralLinux = false
+              debianFamily = true
+              brewPrefix = ""
+          EOF
+          cat > "$RUNNER_TEMP/chezmoi/linux-ephemeral.toml" <<'EOF'
+          [data]
+              personal = false
+              ephemeral = true
+              headless = true
+              docker = true
+              osid = "linux-debian"
+              ephemeralLinux = true
+              debianFamily = true
+              brewPrefix = ""
+          EOF
+          render() { # $1=config-profile $2=template $3=marker $4=present|absent
+            out=$(chezmoi execute-template --config "$RUNNER_TEMP/chezmoi/$1.toml" --source "$PWD/home" < "$2")
+            if [ "$4" = present ]; then
+              printf '%s' "$out" | grep -q "$3" || { echo "FAIL $1 $2 missing: $3"; exit 1; }
+            else
+              ! printf '%s' "$out" | grep -q "$3" || { echo "FAIL $1 $2 unexpected: $3"; exit 1; }
+            fi
+            echo "ok $1 $2 $4: $3"
+          }
+          # Ephemeral mise tools only under ephemeralLinux.
+          render linux-ephemeral home/dot_config/mise/config.toml.tmpl 'opencode = "latest"' present
+          render linux-personal home/dot_config/mise/config.toml.tmpl 'opencode = "latest"' absent
+          render darwin-personal home/dot_config/mise/config.toml.tmpl 'opencode = "latest"' absent
+          # Context7 MCP/section excluded only on ephemeral Linux.
+          render linux-ephemeral home/dot_config/opencode/opencode.jsonc.tmpl '"context7"' absent
+          render linux-personal home/dot_config/opencode/opencode.jsonc.tmpl '"context7"' present
+          render darwin-personal home/dot_config/opencode/opencode.jsonc.tmpl '"context7"' present
+          render linux-ephemeral home/dot_config/opencode/AGENTS.md.tmpl '## Context7' absent
+          render linux-personal home/dot_config/opencode/AGENTS.md.tmpl '## Context7' present
+          # Derived brew prefix reaches zprofile.
+          render darwin-personal home/dot_zprofile.tmpl '/opt/homebrew/bin/brew shellenv' present
+          render darwin-intel home/dot_zprofile.tmpl '/usr/local/bin/brew shellenv' present
+          # Debian family: apt install script + update alias. dot_zshrc is
+          # excluded here: it expands a Bitwarden secret at render time.
+          render linux-personal home/.chezmoiscripts/linux/run_onchange_before_install-packages.sh.tmpl 'apt-get install' present
+          render darwin-personal home/.chezmoiscripts/linux/run_onchange_before_install-packages.sh.tmpl 'apt-get install' absent
+          render darwin-personal home/dot_aliases.tmpl 'apt-get dist-upgrade' absent
+          # OS-gated presence: rtk init (nested under linux) and apt alias.
+          if [ "$(uname)" = Linux ]; then
+            render linux-ephemeral home/.chezmoiscripts/run_onchange_after_mise.sh.tmpl 'rtk init' present
+            render linux-personal home/dot_aliases.tmpl 'apt-get dist-upgrade' present
+          fi
+          render linux-personal home/.chezmoiscripts/run_onchange_after_mise.sh.tmpl 'rtk init' absent
