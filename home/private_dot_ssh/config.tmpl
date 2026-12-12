@@ -1,15 +1,5 @@
-{{- /* coder config-ssh hardcodes the invoking binary + home dir; resolve both per machine (same stat pattern as dot_zprofile.tmpl for brew). */ -}}
-{{- $coder := "" -}}
-{{- $found := lookPath "coder" -}}
-{{- if stat "/opt/homebrew/bin/coder" -}}
-{{-   $coder = "/opt/homebrew/bin/coder" -}}
-{{- else if stat "/usr/local/bin/coder" -}}
-{{-   $coder = "/usr/local/bin/coder" -}}
-{{- else if $found -}}
-{{-   $coder = $found -}}
-{{- else -}}
-{{-   $coder = "/opt/homebrew/bin/coder" -}}
-{{- end -}}
+{{- /* coder config-ssh hardcodes the invoking binary + home dir; resolve both per machine (brew prefix derived at init, see .chezmoi.toml.tmpl). */ -}}
+{{- $coder := printf "%s/bin/coder" .brewPrefix -}}
 # Added by "rex terminfo setup". Remove it with "rex terminfo remove".
 Include "{{ .chezmoi.homeDir }}/.config/rex/ssh_config"
 # --- START CODER INCLUDE CODER-REMOTE ---

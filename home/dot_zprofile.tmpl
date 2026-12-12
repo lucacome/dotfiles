@@ -1,10 +1,7 @@
-{{- $brew := "" -}}
-{{- if stat "/opt/homebrew/bin/brew" -}}
-{{-   $brew = "/opt/homebrew/bin/brew" -}}
-{{- else if stat "/usr/local/bin/brew" -}}
-{{-   $brew = "/usr/local/bin/brew" -}}
-{{- else -}}
-{{-   $brew = lookPath "brew" -}}
+{{- /* Prefix is fixed on Apple Silicon; the stat guard only covers a fresh machine before the bootstrap installs brew. */ -}}
+{{- $brew := printf "%s/bin/brew" .brewPrefix -}}
+{{- if not (stat $brew) -}}
+{{-   $brew = "" -}}
 {{- end -}}
 {{- if $brew -}}
 # No analytics pings

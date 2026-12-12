@@ -1,8 +1,10 @@
 {{- $update := "true" -}}
 {{- if eq .chezmoi.os "darwin" -}}
 {{- $update = "brew update && brew upgrade --greedy && brew upgrade --cask --greedy && brew cleanup" -}}
-{{- else if eq .osid "linux-debian" -}}
-{{- $update = "apt-get update && apt-get dist-upgrade -y && apt-get --purge autoremove -y && apt-get autoclean -y" -}}
+{{- else if .debianFamily -}}
+{{- /* apt-get needs sudo off-root (.pre-source-bootstrap.sh SUDO convention); $(...) splits in zsh where ${SUDO}apt-get would not. */ -}}
+{{- $apt := "$( [ \"$(id -u)\" -eq 0 ] || echo sudo ) apt-get" -}}
+{{- $update = printf "%s update && %s dist-upgrade -y && %s --purge autoremove -y && %s autoclean -y" $apt $apt $apt $apt -}}
 {{- end -}}
 {{- if lookPath "mise" -}}
 {{- $update = printf "%s && mise outdated --bump && mise up --bump --yes && mise ls --prunable && mise prune --yes" $update -}}
