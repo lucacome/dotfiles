@@ -47,7 +47,9 @@ aerospace, stablebar, borders, rex, raycast commands); `docker` is true only
 in the environments the template detects — Codespaces/remote containers
 (`CODESPACES`/`REMOTE_CONTAINERS_IPC` set), `vagrant`/`vscode` usernames, or
 Linux with `/.dockerenv` present. Unrecognized containers without
-`/.dockerenv` leave `docker=false`.
+`/.dockerenv` leave `docker=false`. Machines initialized before the
+derived fields existed must re-run `chezmoi init` once before applying
+this revision; until then templates fail with a missing-key error.
 
 ## Secrets
 
