@@ -89,6 +89,8 @@
     { "action": "external_directory", "resource": "~/.local/share/chezmoi/**", "effect": "allow" },
 {{- if eq .chezmoi.os "darwin" }}
     { "action": "external_directory", "resource": "/private/var/folders/*/T/opencode/*", "effect": "allow" },
+    { "action": "external_directory", "resource": "/tmp/opencode/*", "effect": "allow" },
+    { "action": "external_directory", "resource": "/private/tmp/opencode/*", "effect": "allow" },
 {{- else }}
     { "action": "external_directory", "resource": "/tmp/opencode/*", "effect": "allow" },
 {{- end }}
