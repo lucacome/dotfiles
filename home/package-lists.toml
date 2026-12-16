@@ -23,7 +23,7 @@ utilities = []
 
 [darwin.casks.personal]
 browsers = ["brave-browser", "vlc"]
-desktop = ["etcher", "ghostty", "homerow", "karabiner-elements", "nikitabobko/tap/aerospace", "raycast", "rustdesk", "sf-symbols", "signal"]
+desktop = ["discord", "etcher", "ghostty", "homerow", "karabiner-elements", "nikitabobko/tap/aerospace", "raycast", "rustdesk", "sf-symbols", "signal"]
 fonts = ["font-hack-nerd-font", "font-meslo-lg-nerd-font"]
 development = ["visual-studio-code@insiders"]
 
