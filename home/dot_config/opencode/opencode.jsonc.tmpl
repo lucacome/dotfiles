@@ -83,12 +83,17 @@
     { "action": "edit", "resource": "~/.local/share/chezmoi/home/.chezmoiexternal.toml.tmpl", "effect": "ask" },
     { "action": "edit", "resource": "~/.local/share/chezmoi/home/package-lists.toml", "effect": "ask" },
     { "action": "edit", "resource": "~/.local/share/chezmoi/.github/workflows/**", "effect": "ask" },
-    // External directories: ask, except chezmoi source and temp dirs.
+    // External directories: ask, except chezmoi source and opencode's temp dir.
     { "action": "external_directory", "resource": "*", "effect": "ask" },
     { "action": "external_directory", "resource": "~/.local/share/chezmoi", "effect": "allow" },
     { "action": "external_directory", "resource": "~/.local/share/chezmoi/**", "effect": "allow" },
-    { "action": "external_directory", "resource": "/tmp/*", "effect": "allow" },
-    { "action": "external_directory", "resource": "/private/tmp/*", "effect": "allow" },
+{{- if eq .chezmoi.os "darwin" }}
+    { "action": "external_directory", "resource": "/private/var/folders/*/T/opencode/*", "effect": "allow" },
+    { "action": "external_directory", "resource": "/tmp/opencode/*", "effect": "allow" },
+    { "action": "external_directory", "resource": "/private/tmp/opencode/*", "effect": "allow" },
+{{- else }}
+    { "action": "external_directory", "resource": "/tmp/opencode/*", "effect": "allow" },
+{{- end }}
 
     { "action": "shell", "resource": "*", "effect": "allow" },
 
