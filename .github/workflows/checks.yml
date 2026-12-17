@@ -137,14 +137,36 @@ jobs:
           if [ "$(uname)" = Darwin ]; then
             render darwin-personal home/dot_zprofile.tmpl '/opt/homebrew/bin/brew shellenv' present
           fi
-          # Debian family: apt install script + update alias. dot_zshrc is
-          # excluded here: it expands a Bitwarden secret at render time.
+          # Debian family: apt install script + update alias.
           render linux-personal home/.chezmoiscripts/linux/run_onchange_before_install-packages.sh.tmpl 'apt-get install' present
           render darwin-personal home/.chezmoiscripts/linux/run_onchange_before_install-packages.sh.tmpl 'apt-get install' absent
           render darwin-personal home/dot_aliases.tmpl 'apt-get dist-upgrade' absent
-          # OS-gated presence: rtk init (nested under linux) and apt alias.
+          # The matrix above injects derived fields by hand; render the init
+          # template too so a wrong derivation cannot pass CI.
+          init_config="$RUNNER_TEMP/chezmoi/rendered-init.toml"
+          chezmoi execute-template --init --source "$PWD" \
+            --promptString accessToken=dummy-for-render-test \
+            --promptBool headless=false --promptBool ephemeral=false \
+            < home/.chezmoi.toml.tmpl > "$init_config"
+          expect_line() {
+            grep -qxF "$1" "$init_config" || { echo "FAIL init template missing: $1"; exit 1; }
+          }
+          if [ "$(uname)" = Darwin ]; then
+            expect_line '    ephemeralLinux = false'
+            expect_line '    debianFamily = false'
+            expect_line '    brewPrefix = "/opt/homebrew"'
+          else
+            expect_line '    ephemeralLinux = true'
+            expect_line '    debianFamily = true'
+            expect_line '    brewPrefix = ""'
+          fi
+          echo "ok init template derived fields ($(uname))"
+          # OS-gated presence: rtk init (nested under linux), apt alias, and
+          # dot_zshrc (its Bitwarden call is inside the macOS-only block).
           if [ "$(uname)" = Linux ]; then
             render linux-ephemeral home/.chezmoiscripts/run_onchange_after_mise.sh.tmpl 'rtk init -g --opencode' present
             render linux-personal home/dot_aliases.tmpl 'apt-get dist-upgrade' present
+            render linux-personal home/dot_zshrc.tmpl 'zsh-syntax-highlighting' present
+            render linux-personal home/dot_zshrc.tmpl '  opencode' absent
           fi
           render linux-personal home/.chezmoiscripts/run_onchange_after_mise.sh.tmpl 'rtk init -g --opencode' absent
