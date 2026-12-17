@@ -39,7 +39,7 @@ utilities = []
 [linux.mise.shared]
 # Rendered into dot_config/mise/config.toml.tmpl on every linux machine.
 shell = ["atuin", "eza", "oh-my-posh", "usage", "zoxide"]
-utilities = ["worktrunk"]
+utilities = []
 
 [linux.mise.personal]
 # Rendered into dot_config/mise/config.toml.tmpl on linux personal machines
@@ -52,7 +52,7 @@ utilities = ["age"]
 # .ephemeral is set, regardless of .personal. No browse here — containers
 # have no browser for the extension to attach to.
 development = ["node", "opencode"]
-utilities = ["rtk"]
+utilities = ["rtk", "worktrunk"]
 
 [mise.shared]
 bitwarden = "latest"
