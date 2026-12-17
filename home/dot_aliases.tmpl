@@ -7,7 +7,7 @@
 {{- $update = printf "%s update && %s dist-upgrade -y && %s --purge autoremove -y && %s autoclean -y" $apt $apt $apt $apt -}}
 {{- end -}}
 {{- if lookPath "mise" -}}
-{{- $update = printf "%s && mise outdated --bump && mise up --bump --yes && mise ls --prunable && mise prune --yes" $update -}}
+{{- $update = printf "%s && mise outdated --bump --global && mise up --bump --prune --global" $update -}}
 {{- end -}}
 {{- if lookPath "npm" -}}
 {{- $update = printf "%s && npm install -g npm" $update -}}

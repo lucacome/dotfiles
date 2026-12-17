@@ -43,6 +43,14 @@ non-personal hosts per `home/.chezmoiignore.tmpl`):
 
 ## Working style
 
+- For multi-step or branch-worthy changes in a git repo, start a `wt`
+  worktree (`wt switch -c <branch>`) instead of editing the main checkout;
+  skip trivial edits and honor the repo's own `AGENTS.md`. `wt switch -c`
+  branches from the default branch (usually `main`); when continuing work
+  from the current branch, pass `--base=@`. Before switching, check for
+  uncommitted tracked changes and carry relevant ones into the new worktree
+  (ask before moving unrelated user changes). Fresh worktrees lack
+  untracked/ignored files (`.env`, local config) — set them up if needed.
 - Read the file/code before editing. Match surrounding conventions;
   smallest diff that solves the task, no unrelated reformats or tooling.
   But prefer the simplest solution that best serves the goal, not the
@@ -58,6 +66,10 @@ non-personal hosts per `home/.chezmoiignore.tmpl`):
   code, don't delete it. Preserve unfamiliar changes. If a shared `.md`
   file changed mid-session, re-read it fresh and integrate around the new
   version — never overwrite blind.
+- Never leave scratch/temp files in a repo or working directory (e.g.
+  `err1.txt`, shell redirects); write them to
+{{ if eq .chezmoi.os "darwin" }}  `${TMPDIR:-/tmp}/opencode`{{ else }}  `/tmp/opencode`{{ end }}
+  and clean them up.
 - Docs over memory: for version-specific APIs and flags, check the
   official docs (Context7 if available) before relying on them. Model
   memory is confidently wrong there.
