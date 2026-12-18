@@ -28,9 +28,67 @@ export ZOXIDE_CMD_OVERRIDE=cd
 # Example format: plugins=(rails git textmate ruby lighthouse)
 # Add wisely, as too many plugins slow down shell startup.
 plugins=(
-{{- range .zshPlugins }}
-  {{ . }}
+  git
+  git-extras
+{{- if eq .chezmoi.os "darwin" }}
+  macos
 {{- end }}
+{{- if eq .osid "linux-debian" }}
+  debian
+{{- end }}
+{{- if eq .osid "linux-ubuntu" }}
+  ubuntu
+{{- end }}
+{{- if eq .chezmoi.os "darwin" }}
+  brew
+{{- end }}
+  chezmoi
+{{- if lookPath "docker" }}
+  docker
+{{- end }}
+{{- if lookPath "kubectl" }}
+  kubectl
+{{- end }}
+{{- if lookPath "kubectx" }}
+  kubectx
+{{- end }}
+{{- if lookPath "helm" }}
+  helm
+{{- end }}
+  golang
+{{- if lookPath "gh" }}
+  gh
+{{- end }}
+  fzf
+  zsh-autosuggestions
+  history
+  common-aliases
+{{- if lookPath "eza" }}
+  eza
+{{- end }}
+  zbell
+{{- if eq .chezmoi.os "darwin" }}
+  vscode
+  gnu-utils
+  copybuffer
+  copyfile
+  opencode
+{{- end }}
+  ssh
+  tailscale
+  mise
+  command-not-found
+  yarn
+  alias-finder
+  aliases
+  sudo
+  extract
+  dirhistory
+{{- if lookPath "zoxide" }}
+  zoxide
+{{- end }}
+  bitwarden
+  zsh-syntax-highlighting
 )
 
 # autosuggestions: fall back to completions when history has no match
@@ -97,16 +155,17 @@ export EDITOR=vim
 export PAGER=less
 
 # Coloured man pages through bat, when both bat and col (for the overstrike cleanup) exist.
-{{- if and (lookPath "col") (or (lookPath "bat") (lookPath "batcat")) }}
-{{-   $bat := "bat" }}{{ if not (lookPath "bat") }}{{ $bat = "batcat" }}{{ end }}
+{{- $bat := "" -}}
+{{- if lookPath "bat" }}{{ $bat = "bat" }}{{ else if lookPath "batcat" }}{{ $bat = "batcat" }}{{ end }}
+{{- if and (lookPath "col") $bat }}
 export MANPAGER="sh -c 'col -bx | {{ $bat }} -l man -p'"
 export MANROFFOPT="-c"
 {{- end }}
 
 # fzf
 export FZF_DEFAULT_OPTS='--height 60% --layout=reverse --border'
-{{- if or (lookPath "bat") (lookPath "batcat") }}
-export FZF_CTRL_T_OPTS="--preview '{{ if lookPath "bat" }}bat{{ else }}batcat{{ end }} --style=numbers --color=always {}'"
+{{- if $bat }}
+export FZF_CTRL_T_OPTS="--preview '{{ $bat }} --style=numbers --color=always {}'"
 {{- end }}
 
 if command -v wt >/dev/null 2>&1; then eval "$(command wt config shell init zsh)"; fi
@@ -171,8 +230,8 @@ if command -v oh-my-posh >/dev/null; then eval "$(oh-my-posh init zsh --config ~
 PROMPT="%{$fg[white]%}%n@%{$fg[green]%}%m%{$reset_color%} ${PROMPT}"
 {{ end }}
 
-{{- if eq .osid "linux-debian"  }}
-unalias age
+{{- if .debianFamily }}
+unalias age 2>/dev/null || true
 {{- end }}
 
 {{- /* vim: set filetype=zsh: */}}
