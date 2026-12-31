@@ -112,6 +112,13 @@ export FZF_CTRL_T_OPTS="--preview '{{ if lookPath "bat" }}bat{{ else }}batcat{{ 
 if command -v wt >/dev/null 2>&1; then eval "$(command wt config shell init zsh)"; fi
 {{- if eq .chezmoi.os "darwin" }}
 
+# Git commit/tag signing runs ssh-keygen, which only asks ssh-agent and never
+# reads the keychain. Reboot clears the agent, so load keychain-stored keys
+# once there: otherwise every signed commit prompts for the key passphrase.
+if command -v ssh-add >/dev/null 2>&1 && ! ssh-add -T "$HOME/.ssh/id_ed25519_github_signing.pub" >/dev/null 2>&1; then
+  ssh-add --apple-load-keychain -q >/dev/null 2>&1
+fi
+
 # SSH certificate login + connect: refresh the short-lived cert, then run ssh.
 # The email is resolved from Bitwarden Secrets Manager at apply time, so this
 # file holds it in plaintext — it is an address, not a credential. Set

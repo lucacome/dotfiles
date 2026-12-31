@@ -174,34 +174,6 @@
               {
                 "type": "basic",
                 "from": {
-                  "key_code": "b",
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                },
-                "conditions": [
-                  {
-                    "type": "variable_if",
-                    "name": "hyper",
-                    "value": 1
-                  }
-                ],
-                "to": [
-                  {
-                    "set_variable": {
-                      "name": "hyper_sublayer",
-                      "value": "b",
-                      "key_up_value": 0
-                    }
-                  }
-                ],
-                "description": "Hold Hyper + b"
-              },
-              {
-                "type": "basic",
-                "from": {
                   "key_code": "c",
                   "modifiers": {
                     "optional": [
@@ -348,34 +320,6 @@
           {
             "description": "Hyper Key sublayer \"o\"",
             "manipulators": [
-              {
-                "type": "basic",
-                "from": {
-                  "key_code": "o",
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                },
-                "conditions": [
-                  {
-                    "type": "variable_if",
-                    "name": "hyper",
-                    "value": 1
-                  }
-                ],
-                "to": [
-                  {
-                    "set_variable": {
-                      "name": "hyper_sublayer",
-                      "value": "o",
-                      "key_up_value": 0
-                    }
-                  }
-                ],
-                "description": "Hold Hyper + o"
-              },
               {
                 "type": "basic",
                 "from": {
@@ -772,34 +716,6 @@
               {
                 "type": "basic",
                 "from": {
-                  "key_code": "w",
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                },
-                "conditions": [
-                  {
-                    "type": "variable_if",
-                    "name": "hyper",
-                    "value": 1
-                  }
-                ],
-                "to": [
-                  {
-                    "set_variable": {
-                      "name": "hyper_sublayer",
-                      "value": "w",
-                      "key_up_value": 0
-                    }
-                  }
-                ],
-                "description": "Hold Hyper + w"
-              },
-              {
-                "type": "basic",
-                "from": {
                   "key_code": "k",
                   "modifiers": {
                     "optional": [
@@ -946,34 +862,6 @@
           {
             "description": "Hyper Key sublayer \"s\"",
             "manipulators": [
-              {
-                "type": "basic",
-                "from": {
-                  "key_code": "s",
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                },
-                "conditions": [
-                  {
-                    "type": "variable_if",
-                    "name": "hyper",
-                    "value": 1
-                  }
-                ],
-                "to": [
-                  {
-                    "set_variable": {
-                      "name": "hyper_sublayer",
-                      "value": "s",
-                      "key_up_value": 0
-                    }
-                  }
-                ],
-                "description": "Hold Hyper + s"
-              },
               {
                 "type": "basic",
                 "from": {
@@ -1219,34 +1107,6 @@
               {
                 "type": "basic",
                 "from": {
-                  "key_code": "v",
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                },
-                "conditions": [
-                  {
-                    "type": "variable_if",
-                    "name": "hyper",
-                    "value": 1
-                  }
-                ],
-                "to": [
-                  {
-                    "set_variable": {
-                      "name": "hyper_sublayer",
-                      "value": "v",
-                      "key_up_value": 0
-                    }
-                  }
-                ],
-                "description": "Hold Hyper + v"
-              },
-              {
-                "type": "basic",
-                "from": {
                   "key_code": "h",
                   "modifiers": {
                     "optional": [
@@ -1471,34 +1331,6 @@
               {
                 "type": "basic",
                 "from": {
-                  "key_code": "c",
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                },
-                "conditions": [
-                  {
-                    "type": "variable_if",
-                    "name": "hyper",
-                    "value": 1
-                  }
-                ],
-                "to": [
-                  {
-                    "set_variable": {
-                      "name": "hyper_sublayer",
-                      "value": "c",
-                      "key_up_value": 0
-                    }
-                  }
-                ],
-                "description": "Hold Hyper + c"
-              },
-              {
-                "type": "basic",
-                "from": {
                   "key_code": "p",
                   "modifiers": {
                     "optional": [
@@ -1570,34 +1402,6 @@
           {
             "description": "Hyper Key sublayer \"r\"",
             "manipulators": [
-              {
-                "type": "basic",
-                "from": {
-                  "key_code": "r",
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                },
-                "conditions": [
-                  {
-                    "type": "variable_if",
-                    "name": "hyper",
-                    "value": 1
-                  }
-                ],
-                "to": [
-                  {
-                    "set_variable": {
-                      "name": "hyper_sublayer",
-                      "value": "r",
-                      "key_up_value": 0
-                    }
-                  }
-                ],
-                "description": "Hold Hyper + r"
-              },
               {
                 "type": "basic",
                 "from": {
@@ -1693,6 +1497,237 @@
                   }
                 ],
                 "description": "Open raycast://extensions/raycast/clipboard-history/clipboard-history"
+              }
+            ]
+          },
+          {
+            "description": "Hyper Key layer activator \"b\"",
+            "manipulators": [
+              {
+                "type": "basic",
+                "from": {
+                  "key_code": "b",
+                  "modifiers": {
+                    "optional": [
+                      "any"
+                    ]
+                  }
+                },
+                "conditions": [
+                  {
+                    "type": "variable_if",
+                    "name": "hyper",
+                    "value": 1
+                  }
+                ],
+                "to": [
+                  {
+                    "set_variable": {
+                      "name": "hyper_sublayer",
+                      "value": "b",
+                      "key_up_value": 0
+                    }
+                  }
+                ],
+                "description": "Hold Hyper + b"
+              }
+            ]
+          },
+          {
+            "description": "Hyper Key layer activator \"o\"",
+            "manipulators": [
+              {
+                "type": "basic",
+                "from": {
+                  "key_code": "o",
+                  "modifiers": {
+                    "optional": [
+                      "any"
+                    ]
+                  }
+                },
+                "conditions": [
+                  {
+                    "type": "variable_if",
+                    "name": "hyper",
+                    "value": 1
+                  }
+                ],
+                "to": [
+                  {
+                    "set_variable": {
+                      "name": "hyper_sublayer",
+                      "value": "o",
+                      "key_up_value": 0
+                    }
+                  }
+                ],
+                "description": "Hold Hyper + o"
+              }
+            ]
+          },
+          {
+            "description": "Hyper Key layer activator \"w\"",
+            "manipulators": [
+              {
+                "type": "basic",
+                "from": {
+                  "key_code": "w",
+                  "modifiers": {
+                    "optional": [
+                      "any"
+                    ]
+                  }
+                },
+                "conditions": [
+                  {
+                    "type": "variable_if",
+                    "name": "hyper",
+                    "value": 1
+                  }
+                ],
+                "to": [
+                  {
+                    "set_variable": {
+                      "name": "hyper_sublayer",
+                      "value": "w",
+                      "key_up_value": 0
+                    }
+                  }
+                ],
+                "description": "Hold Hyper + w"
+              }
+            ]
+          },
+          {
+            "description": "Hyper Key layer activator \"s\"",
+            "manipulators": [
+              {
+                "type": "basic",
+                "from": {
+                  "key_code": "s",
+                  "modifiers": {
+                    "optional": [
+                      "any"
+                    ]
+                  }
+                },
+                "conditions": [
+                  {
+                    "type": "variable_if",
+                    "name": "hyper",
+                    "value": 1
+                  }
+                ],
+                "to": [
+                  {
+                    "set_variable": {
+                      "name": "hyper_sublayer",
+                      "value": "s",
+                      "key_up_value": 0
+                    }
+                  }
+                ],
+                "description": "Hold Hyper + s"
+              }
+            ]
+          },
+          {
+            "description": "Hyper Key layer activator \"v\"",
+            "manipulators": [
+              {
+                "type": "basic",
+                "from": {
+                  "key_code": "v",
+                  "modifiers": {
+                    "optional": [
+                      "any"
+                    ]
+                  }
+                },
+                "conditions": [
+                  {
+                    "type": "variable_if",
+                    "name": "hyper",
+                    "value": 1
+                  }
+                ],
+                "to": [
+                  {
+                    "set_variable": {
+                      "name": "hyper_sublayer",
+                      "value": "v",
+                      "key_up_value": 0
+                    }
+                  }
+                ],
+                "description": "Hold Hyper + v"
+              }
+            ]
+          },
+          {
+            "description": "Hyper Key layer activator \"c\"",
+            "manipulators": [
+              {
+                "type": "basic",
+                "from": {
+                  "key_code": "c",
+                  "modifiers": {
+                    "optional": [
+                      "any"
+                    ]
+                  }
+                },
+                "conditions": [
+                  {
+                    "type": "variable_if",
+                    "name": "hyper",
+                    "value": 1
+                  }
+                ],
+                "to": [
+                  {
+                    "set_variable": {
+                      "name": "hyper_sublayer",
+                      "value": "c",
+                      "key_up_value": 0
+                    }
+                  }
+                ],
+                "description": "Hold Hyper + c"
+              }
+            ]
+          },
+          {
+            "description": "Hyper Key layer activator \"r\"",
+            "manipulators": [
+              {
+                "type": "basic",
+                "from": {
+                  "key_code": "r",
+                  "modifiers": {
+                    "optional": [
+                      "any"
+                    ]
+                  }
+                },
+                "conditions": [
+                  {
+                    "type": "variable_if",
+                    "name": "hyper",
+                    "value": 1
+                  }
+                ],
+                "to": [
+                  {
+                    "set_variable": {
+                      "name": "hyper_sublayer",
+                      "value": "r",
+                      "key_up_value": 0
+                    }
+                  }
+                ],
+                "description": "Hold Hyper + r"
               }
             ]
           }
