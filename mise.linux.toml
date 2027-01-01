@@ -31,6 +31,6 @@ if command -v usage >/dev/null 2>&1; then
     usage --completions zsh > "$HOME/.oh-my-zsh/custom/functions/_usage"
 fi
 if command -v atuin >/dev/null 2>&1; then
-    atuin gen-completion --shell zsh > "$HOME/.oh-my-zsh/custom/functions/_atuin"
+    atuin gen-completions --shell zsh > "$HOME/.oh-my-zsh/custom/functions/_atuin"
 fi
 '''

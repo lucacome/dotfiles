@@ -24,7 +24,10 @@
       },
       "mise": {
         "type": "local",
-        "command": ["{% if os() == "macos" %}/opt/homebrew/bin/mise{% else %}/usr/bin/mise{% endif %}", "mcp"]
+        "command": ["{% if os() == "macos" %}/opt/homebrew/bin/mise{% else %}mise{% endif %}", "mcp"],
+        "environment": {
+          "MISE_SAFE": "1"
+        }
       }
 {%- if not (mise_env is defined and "dev" in mise_env and os() == "linux") %}
 {#- context7 MCP stays out of dev containers: per-container OAuth is not worth it; they use the ctx7 CLI find-docs skill instead (installed by the post-tools hook in mise.dev.toml). The Linux scope keeps MCP on macOS hosts. Comma leads the entry so excluding it leaves no trailing comma. -#}
@@ -65,6 +68,7 @@
     // still ask so a prompt-injected edit cannot silently plant code.
     { "action": "edit", "resource": "*", "effect": "ask" },
     { "action": "edit", "resource": "{{ env.HOME }}/src/dotfiles/**", "effect": "allow" },
+    { "action": "edit", "resource": "{{ env.HOME }}/src/dotfiles/.github/**", "effect": "ask" },
     { "action": "edit", "resource": "{{ env.HOME }}/src/dotfiles/dotfiles/**", "effect": "ask" },
     { "action": "edit", "resource": "{{ env.HOME }}/src/dotfiles/dotfiles/.ssh/**", "effect": "deny" },
     { "action": "edit", "resource": "{{ env.HOME }}/src/dotfiles/scripts/**", "effect": "ask" },
@@ -86,6 +90,10 @@
 {%- endif %}
 
     { "action": "shell", "resource": "*", "effect": "allow" },
+
+    // mise dot apply deploys templates; dot diff renders secret-backed targets.
+    { "action": "shell", "resource": "*mise dot apply*", "effect": "ask" },
+    { "action": "shell", "resource": "*mise dot diff*", "effect": "ask" },
 
     { "action": "shell", "resource": "gh issue close *", "effect": "ask" },
     { "action": "shell", "resource": "gh pr close *", "effect": "ask" },

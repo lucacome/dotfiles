@@ -40,16 +40,22 @@ done
 
 # Prefer a real python3 binary over PATH: python3 may be a mise shim, and a
 # shim reading this project's mise.toml fails while the checkout is untrusted.
-PY=
-for cand in /opt/homebrew/bin/python3 /usr/bin/python3 python3; do
-    case "$cand" in
+# Pick JSON and TOML interpreters separately so an older /usr/bin/python3
+# cannot hide a PATH python3 that has tomllib/tomli.
+find_python() {
+    for cand in /opt/homebrew/bin/python3 /usr/local/bin/python3 /usr/bin/python3 python3; do
+        case "$cand" in
         */*) [ -x "$cand" ] || continue ;;
-    esac
-    if "$cand" -c 'import sys' >/dev/null 2>&1; then
-        PY=$cand
-        break
-    fi
-done
+        esac
+        if "$cand" -c "$1" >/dev/null 2>&1; then
+            printf '%s\n' "$cand"
+            return 0
+        fi
+    done
+    return 1
+}
+PY=$(find_python 'import sys') || PY=
+PY_TOML=$(find_python 'import tomllib') || PY_TOML=$(find_python 'import tomli') || PY_TOML=
 
 if [ -n "$PY" ]; then
     for f in dotfiles/.config/stablebar/config.json \
@@ -64,21 +70,22 @@ if [ -n "$PY" ]; then
             fail=1
         fi
     done
-    # tomllib is 3.11+; fall back to tomli, else skip with a warning
-    # rather than failing valid TOML on older Pythons.
-    if "$PY" -c 'import tomllib' >/dev/null 2>&1 || "$PY" -c 'import tomli' >/dev/null 2>&1; then
-        for f in mise.toml mise.macos.toml mise.linux.toml \
-            mise.personal.toml mise.dev.toml fnox.toml .miserc.toml; do
-            check "toml $f" "$PY" -c "import sys
+else
+    echo "warn JSON checks skipped: python3 not found"
+fi
+
+if [ -n "$PY_TOML" ]; then
+    for f in mise.toml mise.macos.toml mise.linux.toml \
+        mise.personal.toml mise.dev.toml fnox.toml .miserc.toml \
+        dotfiles/.config/aerospace/aerospace.toml \
+        dotfiles/.config/atuin/config.toml; do
+        check "toml $f" "$PY_TOML" -c "import sys
 try: import tomllib
 except ModuleNotFoundError: import tomli as tomllib
 tomllib.load(open(sys.argv[1],'rb'))" "$f"
-        done
-    else
-        echo "warn TOML checks skipped: no tomllib/tomli (need Python 3.11+ or tomli)"
-    fi
+    done
 else
-    echo "warn JSON/TOML checks skipped: python3 not found"
+    echo "warn TOML checks skipped: no python3 with tomllib/tomli (need Python 3.11+ or tomli)"
 fi
 
 # Behavior tests exit 77 when a prerequisite is missing (skip, not fail);

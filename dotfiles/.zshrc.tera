@@ -123,6 +123,8 @@ export PAGER=less
 export FZF_DEFAULT_OPTS='--height 60% --layout=reverse --border'
 if command -v bat >/dev/null 2>&1; then
   export FZF_CTRL_T_OPTS="--preview 'bat --style=numbers --color=always {}'"
+elif command -v batcat >/dev/null 2>&1; then
+  export FZF_CTRL_T_OPTS="--preview 'batcat --style=numbers --color=always {}'"
 fi
 
 if command -v wt >/dev/null 2>&1; then eval "$(command wt config shell init zsh)"; fi

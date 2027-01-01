@@ -40,6 +40,7 @@ render() {
         MISE_TMP_DIR="$sandbox/tmp" \
         MISE_CEILING_PATHS="$(dirname "$repo_root")" \
         MISE_YES=1 \
+        MISE_ENV="" \
         GIT_EMAIL="dummy@example.invalid" \
         SSH_CERT_EMAIL="dummy-cert@example.invalid" \
         mise "$@"

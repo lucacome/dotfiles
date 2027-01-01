@@ -151,8 +151,9 @@ for profile in base personal dev; do
     fi
 
     if command -v zsh >/dev/null 2>&1; then
-        zsh -n "$HOME_SB/.zshrc" "$HOME_SB/.aliases" "$HOME_SB/.zshenv" ||
-            bad "zsh -n rendered files ($profile)"
+        for shell_file in "$HOME_SB/.zshrc" "$HOME_SB/.aliases" "$HOME_SB/.zshenv"; do
+            zsh -n "$shell_file" || bad "zsh -n $shell_file ($profile)"
+        done
         [ ! -f "$HOME_SB/.zprofile" ] ||
             zsh -n "$HOME_SB/.zprofile" || bad "zsh -n .zprofile ($profile)"
     fi

@@ -59,12 +59,16 @@ short=$(hostname -s)
 title=$(scutil --get ComputerName 2>/dev/null || printf '%s' "$short")
 key="$HOME/.ssh/id_ed25519_github"
 
-if [ ! -f "$key.pub" ]; then
+if [ ! -f "$key" ]; then
+    rm -f "$key.pub"
     echo "github-auth: generating $key" >&2
     ssh-keygen -t ed25519 -C "github.com:$short" -f "$key"
+elif [ ! -f "$key.pub" ]; then
+    echo "github-auth: deriving missing $key.pub" >&2
+    ssh-keygen -y -f "$key" >"$key.pub"
 fi
 
-if ! gh auth status >/dev/null 2>&1; then
+if ! gh auth status --hostname github.com >/dev/null 2>&1; then
     echo "github-auth: logging in to GitHub" >&2
     # --skip-ssh-key: never let gh upload a default key; this script does that.
     gh auth login --hostname github.com --git-protocol ssh --skip-ssh-key \
@@ -78,9 +82,9 @@ ssh-add --apple-use-keychain "$key" 2>/dev/null ||
     true
 
 blob=$(awk '{print $2}' "$key.pub")
-if ! gh api --paginate user/keys --jq '.[].key' 2>/dev/null |
+if ! gh api --hostname github.com --paginate user/keys --jq '.[].key' 2>/dev/null |
     awk '{print $2}' | grep -qxF "$blob"; then
-    if gh ssh-key add "$key.pub" --title "$title (github.com)"; then
+    if GH_HOST=github.com gh ssh-key add "$key.pub" --title "$title (github.com)"; then
         echo "github-auth: registered $key as \"$title (github.com)\"" >&2
     else
         echo "github-auth: could not add the key; run 'gh auth refresh -h github.com -s admin:public_key', then bootstrap again" >&2

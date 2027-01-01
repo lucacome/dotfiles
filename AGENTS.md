@@ -110,7 +110,7 @@ tokens, private keys, or identifiers from Bitwarden Secrets Manager.
 mise trust                    # once per checkout before running mise commands
 mise config explain           # check for unknown/ignored keys
 mise -E personal tasks validate
-fnox exec -- mise -E personal dot diff   # renders templates (secrets redacted)
+fnox exec -- mise -E personal dot diff >/dev/null 2>&1   # renders templates without printing values
 ```
 
 - `tests/mise-smoke.sh` covers base/personal/dev apply + convergence

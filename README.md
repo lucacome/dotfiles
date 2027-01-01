@@ -69,7 +69,8 @@ template secrets (you still need `STEP_CA_URL` in the environment).
 
 ## Usage
 
-From a checkout:
+Install mise first on a clean machine (for example `curl https://mise.run | sh`,
+then add `~/.local/bin` to `PATH`). From a checkout:
 
 ```sh
 git clone https://github.com/lucacome/dotfiles.git ~/src/dotfiles
@@ -111,8 +112,8 @@ Live edits:
 - **Tools**: `bitwarden`, `bitwarden-secrets-manager` (`bws-v` prefix), `fnox`;
   Linux `atuin`, `eza`, `oh-my-posh`, `usage`, `zoxide`; personal Linux `age`,
   `neovim`; dev containers `node`, `opencode`, `rtk`, `worktrunk`.
-- **Repos**: oh-my-zsh, zsh-completions, tpm via `[bootstrap.repos]` (cloned if
-  missing).
+- **Repos**: oh-my-zsh, zsh-completions, zsh-autosuggestions,
+  zsh-syntax-highlighting, tpm via `[bootstrap.repos]` (cloned if missing).
 - **macOS settings** (`mise.macos.toml`): declarative Dock/Finder/keyboard/global
   defaults, Spotlight hotkey via `[[bootstrap.settings.macos.defaults_entries]]`,
   and the `/etc/ssh/sshd_config.d` drop-in. `post-defaults` is an inline hook

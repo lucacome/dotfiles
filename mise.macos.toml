@@ -127,6 +127,7 @@ sudo systemsetup -setremotelogin on
 description = "Bootstrap step-ca trust (needs STEP_CA_URL from fnox)"
 run = '''
 state_dir="${XDG_STATE_HOME:-$HOME/.local/state}"
+export PATH="/opt/homebrew/bin:$PATH"
 stamp="$state_dir/step-ca-bootstrap-ok"
 fp="17777a7e865eb4225be5d2e8ca9913c91b0474e84351f4c5d92b20ee09f86ab9"
 if [ -f "$stamp" ] && [ "$(cat "$stamp")" = "$fp" ]; then exit 0; fi

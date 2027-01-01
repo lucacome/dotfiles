@@ -21,9 +21,12 @@ jobs:
           persist-credentials: false
 
       - name: Install mise
-        run: |
-          curl -fsSL https://mise.run | sh
-          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+        uses: jdx/mise-action@v5.9.0
+        with:
+          install: false
+
+      - name: Verify mise
+        run: mise --version
 
       - name: Local checks (syntax, JSON/TOML, update-all, mise smoke)
         env:

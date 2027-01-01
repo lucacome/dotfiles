@@ -16,7 +16,7 @@ alias grep='ggrep --color=auto'
 alias tar=gtar
 alias awk=gawk
 alias units=gunits
-{%- else -%}
+{% else -%}
 alias update='apt-get update && apt-get dist-upgrade -y && apt-get --purge autoremove -y && apt-get autoclean -y && omz update'
 alias cat=batcat
 alias fd=fdfind
@@ -29,8 +29,9 @@ alias l='ls -l'
 alias lr='ls -l -R -snewest -r'
 alias lsn='ls -1'
 alias lsr='ls -l -R -a'
-{%- endif %}
+{% endif -%}
+# Pinned to a reviewed community-scripts/ProxmoxVE commit; bump deliberately.
 if [ "$(hostname -s)" = pve ]; then
-    alias update-apps='var_unattended=yes var_skip_confirm=yes var_backup=no var_container=all_running var_continue_on_error=yes bash -c "$(curl -fsSL https://raw.githubusercontent.com/community-scripts/ProxmoxVE/main/tools/pve/update-apps.sh)"'
-    alias update-lxcs='bash -c "$(curl -fsSL https://raw.githubusercontent.com/community-scripts/ProxmoxVE/main/tools/pve/update-lxcs.sh)"'
+    alias update-apps='var_unattended=yes var_skip_confirm=yes var_backup=no var_container=all_running var_continue_on_error=yes bash -c "$(curl -fsSL https://raw.githubusercontent.com/community-scripts/ProxmoxVE/98708b4d0d2fda73625302793f31f7fe93f17488/tools/pve/update-apps.sh)"'
+    alias update-lxcs='bash -c "$(curl -fsSL https://raw.githubusercontent.com/community-scripts/ProxmoxVE/98708b4d0d2fda73625302793f31f7fe93f17488/tools/pve/update-lxcs.sh)"'
 fi
