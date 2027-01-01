@@ -65,7 +65,13 @@ if [ ! -f "$key" ]; then
     ssh-keygen -t ed25519 -C "github.com:$short" -f "$key"
 elif [ ! -f "$key.pub" ]; then
     echo "github-auth: deriving missing $key.pub" >&2
-    ssh-keygen -y -f "$key" >"$key.pub"
+    tmp=$(mktemp "$key.pub.XXXXXX")
+    if ssh-keygen -y -f "$key" >"$tmp"; then
+        mv "$tmp" "$key.pub"
+    else
+        rm -f "$tmp"
+        exit 1
+    fi
 fi
 
 if ! gh auth status --hostname github.com >/dev/null 2>&1; then
