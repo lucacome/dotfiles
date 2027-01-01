@@ -1,18 +1,18 @@
 #!/usr/bin/env bash
-# Behavior test for the rendered `update-all` git alias (finding: deletion
-# logic with no test). Builds a throwaway repo with merged, squash-merged,
-# unmerged, dirty and checked-out worktrees, then asserts what survives.
-# Exits 77 (skip) when git/wt/jq/chezmoi/GNU xargs are unavailable or the
-# gitconfig template does not render here (needs local chezmoi data), so
-# check.sh can report a skip instead of a pass. Fixture repos disable
-# commit signing locally: global commit.gpgsign may name a missing key.
+# Behavior test for the rendered `update-all` git alias. Builds a throwaway
+# repo with merged, squash-merged, unmerged, dirty and checked-out worktrees,
+# then asserts what survives. Renders dotfiles/.config/git/config.tera through
+# mise dot apply in its own throwaway HOME/MISE sandbox. Exits 77 (skip) when
+# git/wt/jq/mise/GNU xargs are unavailable or the template does not render.
+# Fixture repos disable commit signing locally: global commit.gpgsign may name
+# a missing key.
 set -u
 
 skip() {
     echo "SKIP: $*"; exit 77
 }
 
-for tool in git wt jq chezmoi; do
+for tool in git wt jq mise; do
     command -v "$tool" >/dev/null 2>&1 || skip "no $tool"
 done
 if [ "$(uname -s)" = "Darwin" ]; then
@@ -25,12 +25,34 @@ repo_root=$(cd "$(dirname "$0")/.." && pwd)
 tmp=$(mktemp -d "${TMPDIR:-/tmp}/update-all-test.XXXXXX") || exit 1
 trap 'case "$tmp" in */update-all-test.*) rm -rf "$tmp" ;; esac' EXIT
 
-rendered="$tmp/gitconfig"
-if ! chezmoi --source "$repo_root" execute-template \
-    <"$repo_root/home/dot_config/git/private_config.tmpl" \
-    >"$rendered" 2>/dev/null; then
+sandbox="$tmp/mise-home"
+render() {
+    env \
+        HOME="$sandbox/home" \
+        XDG_CONFIG_HOME="$sandbox/config" \
+        XDG_DATA_HOME="$sandbox/data" \
+        XDG_STATE_HOME="$sandbox/state" \
+        XDG_CACHE_HOME="$sandbox/cache" \
+        MISE_CONFIG_DIR="$sandbox/config/mise" \
+        MISE_DATA_DIR="$sandbox/data/mise" \
+        MISE_STATE_DIR="$sandbox/state/mise" \
+        MISE_CACHE_DIR="$sandbox/cache/mise" \
+        MISE_TMP_DIR="$sandbox/tmp" \
+        MISE_CEILING_PATHS="$(dirname "$repo_root")" \
+        MISE_YES=1 \
+        GIT_EMAIL="dummy@example.invalid" \
+        SSH_CERT_EMAIL="dummy-cert@example.invalid" \
+        mise "$@"
+}
+mkdir -p "$sandbox/home"
+if ! (
+    cd "$repo_root" &&
+        render trust mise.toml >/dev/null 2>&1 &&
+        render dot apply -y >/dev/null 2>&1
+); then
     skip "gitconfig template did not render"
 fi
+rendered="$sandbox/home/.config/git/config"
 alias=$(git config --file "$rendered" --get alias.update-all) || skip "no update-all alias rendered"
 
 fail=0

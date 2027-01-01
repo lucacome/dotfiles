@@ -1,0 +1,12 @@
+# Read by every zsh, including non-interactive ones (cron, ssh, scripts).
+# Pure PATH setup: no commands, no output, nothing interactive.
+typeset -U path PATH
+export PATH="$HOME/bin:$HOME/.local/bin:$HOME/go/bin:$HOME/.local/share/mise/shims:$PATH"
+
+{%- if os() == "macos" %}
+export LANG=en_US.UTF-8
+export LC_ALL=en_US.UTF-8
+{%- else %}
+export LANG=C.UTF-8
+export LC_ALL=C.UTF-8
+{%- endif %}

@@ -1,0 +1,59 @@
+# mise dotfiles — base config, shared by every machine.
+#
+# Sidecar configs select what each machine gets:
+#   mise.macos.toml / mise.linux.toml   auto-loaded by os (auto_env in .miserc.toml)
+#   mise.personal.toml                  MISE_ENV=personal (personal Macs, rpi, pve)
+#   mise.dev.toml                       MISE_ENV=dev (dev containers / Codespaces)
+min_version = "2026.10.4"
+
+[settings]
+experimental = true
+minimum_release_age = "3h"
+
+[settings.github]
+use_git_credentials = true
+
+[settings.skills]
+auto_sync = true
+prune = true
+
+# Enable fnox as the project secrets source (template env still comes from
+# running commands through `fnox exec`, see README).
+[secrets.fnox]
+
+[tools]
+bitwarden = "latest"
+bitwarden-secrets-manager = { version = "latest", version_prefix = "bws-v" }
+fnox = "latest"
+
+# Secret inputs read by mode = "template" dotfiles through secret().
+# fnox exec -- mise bootstrap --yes injects these as environment variables.
+[bootstrap.secrets]
+git_email = "GIT_EMAIL"
+ssh_cert_email = "SSH_CERT_EMAIL"
+
+[bootstrap.repos]
+"~/.oh-my-zsh" = { url = "https://github.com/ohmyzsh/ohmyzsh.git", depth = 1 }
+"~/.oh-my-zsh/custom/plugins/zsh-completions" = { url = "https://github.com/zsh-users/zsh-completions.git", depth = 1 }
+"~/.tmux/plugins/tpm" = { url = "https://github.com/tmux-plugins/tpm.git", depth = 1 }
+
+[dotfiles]
+# shell templates (aliases, zshrc, zshenv, git config)
+"~/.aliases" = { source = "dotfiles/.aliases.tera", mode = "template" }
+"~/.zprofile" = { source = "dotfiles/.zprofile", mode = "copy", variants = [{ os = "macos" }] }
+"~/.zshenv" = { source = "dotfiles/.zshenv.tera", mode = "template" }
+"~/.zshrc" = { source = "dotfiles/.zshrc.tera", mode = "template" }
+"~/.config/git/config" = { source = "dotfiles/.config/git/config.tera", mode = "template", permissions = "0600" }
+# .hushlogin is Linux-only (on macOS the terminal already avoids the banner)
+"~/.hushlogin" = { content = "", variants = [{ os = "linux" }] }
+
+# static copies
+"~/.config/atuin/config.toml" = { source = "dotfiles/.config/atuin/config.toml", mode = "copy" }
+"~/.config/oh-my-posh/shell_theme.omp.json" = { source = "dotfiles/.config/oh-my-posh/shell_theme.omp.json", mode = "copy" }
+"~/.config/tinycast/settings.json" = { source = "dotfiles/.config/tinycast/settings.json", mode = "copy" }
+"~/bin/rex-pane.sh" = { source = "dotfiles/bin/rex-pane.sh", mode = "copy", permissions = "0755" }
+
+# opencode is deployed on macOS and in dev containers.
+"~/.config/opencode/AGENTS.md" = { source = "dotfiles/.config/opencode/AGENTS.md.tera", mode = "template", variants = [{ os = "macos" }, { profile = "dev" }] }
+"~/.config/opencode/opencode.jsonc" = { source = "dotfiles/.config/opencode/opencode.jsonc.tera", mode = "template", variants = [{ os = "macos" }, { profile = "dev" }] }
+"~/.config/opencode/cli.json" = { source = "dotfiles/.config/opencode/cli.json", mode = "copy", permissions = "0600", variants = [{ os = "macos" }, { profile = "dev" }] }

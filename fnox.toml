@@ -1,0 +1,21 @@
+# fnox prototype config. No secret values live here: BWS holds them and the
+# access token itself is stored per machine in the global fnox config with age
+# (`fnox set --global BWS_ACCESS_TOKEN --provider age`) or supplied as
+# BWS_ACCESS_TOKEN / FNOX_BWS_ACCESS_TOKEN in the environment.
+#
+# env = "exec": secrets only enter processes started through `fnox exec` (for
+# example `fnox exec -- mise bootstrap --yes`), not an interactive shell.
+env = "exec"
+redact_exec = true
+
+# TODO: set project_id to your BWS project UUID (or delete it and export
+# BWS_PROJECT_ID), and replace the `value` strings with the matching BWS secret
+# key names (fnox addresses BWS secrets by key name).
+[providers.bws]
+type = "bitwarden-sm"
+project_id = "00000000-0000-0000-0000-000000000000"
+
+[secrets]
+GIT_EMAIL = { provider = "bws", value = "git-email", description = "Git commit email" }
+SSH_CERT_EMAIL = { provider = "bws", value = "ssh-cert-email", description = "step SSH certificate email" }
+STEP_CA_URL = { provider = "bws", value = "step-ca-url", description = "step-ca URL", cache_ttl = "24h" }

@@ -1,0 +1,83 @@
+# Loaded only when MISE_ENV includes `personal` (studio, mbair, rpi, pve).
+# Select per machine with ~/.config/mise/miserc.local.toml: env = ["personal"]
+
+# Linux-only personal tools.
+[tools]
+age = { version = "latest", os = ["linux"] }
+neovim = { version = "latest", os = ["linux"] }
+
+[bootstrap.packages]
+# Personal Homebrew formulae (macOS).
+"brew:felixkratz/formulae/borders" = { os = "macos" }
+"brew:nowplaying-cli" = { os = "macos" }
+"brew:pinentry-mac" = { os = "macos" }
+"brew:smartmontools" = { os = "macos" }
+"brew:switchaudio-osx" = { os = "macos" }
+"brew:tailscale" = { os = "macos" }
+# Personal Homebrew casks (macOS).
+"brew-cask:brave-browser" = { os = "macos" }
+"brew-cask:discord" = { os = "macos" }
+"brew-cask:etcher" = { os = "macos" }
+"brew-cask:font-hack-nerd-font" = { os = "macos" }
+"brew-cask:font-meslo-lg-nerd-font" = { os = "macos" }
+"brew-cask:ghostty" = { os = "macos" }
+"brew-cask:homerow" = { os = "macos" }
+"brew-cask:karabiner-elements" = { os = "macos" }
+"brew-cask:nikitabobko/tap/aerospace" = { os = "macos" }
+"brew-cask:raycast" = { os = "macos" }
+"brew-cask:rustdesk" = { os = "macos" }
+"brew-cask:sf-symbols" = { os = "macos" }
+"brew-cask:signal" = { os = "macos" }
+"brew-cask:visual-studio-code@insiders" = { os = "macos" }
+"brew-cask:vlc" = { os = "macos" }
+
+# Personal machines use zsh: no-op on macOS, sets /usr/bin/zsh on rpi/pve.
+[bootstrap.user]
+login_shell = "{% if os() == 'linux' %}/usr/bin/zsh{% else %}/bin/zsh{% endif %}"
+
+# Personal Dock layout (declared in order; every app must exist).
+[bootstrap.settings.macos.dock]
+apps = [
+    "/Applications/Safari.app",
+    "/Applications/Brave Browser.app",
+    "/System/Applications/Messages.app",
+    "/Applications/Signal.app",
+    "/System/Applications/Notes.app",
+    "/System/Applications/App Store.app",
+    "/System/Applications/Siri AI.app",
+    "/System/Applications/System Settings.app",
+    "/Applications/Rex.app",
+    "/Applications/Ghostty.app",
+    "/Applications/zoom.us.app",
+    "/System/Applications/Utilities/Activity Monitor.app",
+    "/System/Applications/iPhone Mirroring.app",
+    "/Applications/Visual Studio Code - Insiders.app",
+]
+
+# Personal private directories stay 0700.
+[bootstrap.directories."~/.ssh"]
+mode = "0700"
+
+[bootstrap.directories."~/.ssh/sockets"]
+mode = "0700"
+
+[bootstrap.directories."~/.config/karabiner"]
+os = "macos"
+mode = "0700"
+
+[dotfiles]
+# Personal-only files; macOS GUI/desktop files are additionally gated by
+# os = "macos" so Linux personal hosts (rpi, pve) do not get them.
+"~/.ssh/config" = { source = "dotfiles/.ssh/config.tera", mode = "template", permissions = "0600", variants = [{ os = "macos" }] }
+"~/.ssh/authorized_keys" = { source = "dotfiles/.ssh/authorized_keys", mode = "copy", permissions = "0600" }
+"~/.ssh/sockets/.keep" = { source = "dotfiles/.ssh/sockets/.keep", mode = "copy", permissions = "0600" }
+"~/.config/tmux/tmux.conf" = { source = "dotfiles/.config/tmux/tmux.conf", mode = "copy" }
+
+"~/.config/ghostty/config" = { source = "dotfiles/.config/ghostty/config", mode = "copy", variants = [{ os = "macos" }] }
+"~/.config/aerospace/aerospace.toml" = { source = "dotfiles/.config/aerospace/aerospace.toml", mode = "copy", variants = [{ os = "macos" }] }
+"~/.config/borders/bordersrc" = { source = "dotfiles/.config/borders/bordersrc", mode = "copy", permissions = "0755", variants = [{ os = "macos" }] }
+"~/.config/karabiner/karabiner.json" = { source = "dotfiles/.config/karabiner/karabiner.json", mode = "copy", permissions = "0600", variants = [{ os = "macos" }] }
+"~/.config/rex/init.lua" = { source = "dotfiles/.config/rex/init.lua", mode = "copy", variants = [{ os = "macos" }] }
+"~/.config/rex/terminfo-hosts" = { source = "dotfiles/.config/rex/terminfo-hosts", mode = "copy", permissions = "0600", variants = [{ os = "macos" }] }
+"~/.config/stablebar/config.json" = { source = "dotfiles/.config/stablebar/config.json", mode = "copy", variants = [{ os = "macos" }] }
+"~/raycast-commands/dismiss-notifications.applescript" = { source = "dotfiles/raycast-commands/dismiss-notifications.applescript", mode = "copy", permissions = "0755", variants = [{ os = "macos" }] }

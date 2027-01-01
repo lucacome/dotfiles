@@ -1,0 +1,36 @@
+{%- if os() == "macos" -%}
+alias update='brew update && brew upgrade --greedy && brew upgrade --cask --greedy && brew cleanup && mise up --bump --prune --global && omz update'
+alias cat=bat
+# eza as ls: the oh-my-zsh eza plugin owns ls/la/ll/lS/lT/ldot/lD/lsd.
+alias lrt='ls -l -snewest'
+alias lart='ls -l -a -snewest'
+alias lt='ls -l -snewest -r'
+alias lS='ls -l -ssize -r'
+alias l='ls -l'
+alias lr='ls -l -R -snewest -r'
+alias lsn='ls -1'
+alias lsr='ls -l -R -a'
+# GNU core userland from brew (aliases are not inherited by scripts).
+alias sed=gsed
+alias grep='ggrep --color=auto'
+alias tar=gtar
+alias awk=gawk
+alias units=gunits
+{%- else -%}
+alias update='apt-get update && apt-get dist-upgrade -y && apt-get --purge autoremove -y && apt-get autoclean -y && omz update'
+alias cat=batcat
+alias fd=fdfind
+# eza as ls: the oh-my-zsh eza plugin owns ls/la/ll/lS/lT/ldot/lD/lsd.
+alias lrt='ls -l -snewest'
+alias lart='ls -l -a -snewest'
+alias lt='ls -l -snewest -r'
+alias lS='ls -l -ssize -r'
+alias l='ls -l'
+alias lr='ls -l -R -snewest -r'
+alias lsn='ls -1'
+alias lsr='ls -l -R -a'
+{%- endif %}
+if [ "$(hostname -s)" = pve ]; then
+    alias update-apps='var_unattended=yes var_skip_confirm=yes var_backup=no var_container=all_running var_continue_on_error=yes bash -c "$(curl -fsSL https://raw.githubusercontent.com/community-scripts/ProxmoxVE/main/tools/pve/update-apps.sh)"'
+    alias update-lxcs='bash -c "$(curl -fsSL https://raw.githubusercontent.com/community-scripts/ProxmoxVE/main/tools/pve/update-lxcs.sh)"'
+fi

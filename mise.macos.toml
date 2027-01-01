@@ -1,0 +1,151 @@
+# Loaded automatically on macOS (auto_env = true in .miserc.toml).
+
+[bootstrap.packages]
+"brew:age" = "latest"
+"brew:atuin" = "latest"
+"brew:bat" = "latest"
+"brew:coreutils" = "latest"
+"brew:curl" = "latest"
+"brew:eza" = "latest"
+"brew:fd" = "latest"
+"brew:findutils" = "latest"
+"brew:fzf" = "latest"
+"brew:gawk" = "latest"
+"brew:gdu" = "latest"
+"brew:gh" = "latest"
+"brew:git" = "latest"
+"brew:git-delta" = "latest"
+"brew:git-extras" = "latest"
+"brew:gnu-sed" = "latest"
+"brew:gnu-tar" = "latest"
+"brew:gnu-time" = "latest"
+"brew:gnu-units" = "latest"
+"brew:gnupg" = "latest"
+"brew:grep" = "latest"
+"brew:hk" = "latest"
+"brew:jless" = "latest"
+"brew:jq" = "latest"
+"brew:lua" = "latest"
+"brew:mas" = "latest"
+"brew:mole" = "latest"
+"brew:neovim" = "latest"
+"brew:node" = "latest"
+"brew:oh-my-posh" = "latest"
+"brew:pkgconf" = "latest"
+"brew:ripgrep" = "latest"
+"brew:rtk" = "latest"
+"brew:step" = "latest"
+"brew:tmux" = "latest"
+"brew:vim" = "latest"
+"brew:wget" = "latest"
+"brew:worktrunk" = "latest"
+"brew:zoxide" = "latest"
+"brew:zsh" = "latest"
+# App Store build of Bitwarden (Touch ID).
+"mas:1352778147" = "latest"
+
+# sshd drop-in; Remote Login is turned on by the post-defaults hook below.
+[bootstrap.files."/etc/ssh/sshd_config.d/100-key-only.conf"]
+os = "macos"
+owner = "root"
+group = "wheel"
+mode = "0644"
+content = '''
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+PermitRootLogin no
+'''
+
+[bootstrap.settings.macos.dock]
+autohide = true
+autohide_delay = 0
+autohide_time_modifier = 0
+mru_spaces = false
+orientation = "left"
+tilesize = 42
+
+[bootstrap.settings.macos.keyboard]
+key_repeat = 2
+initial_key_repeat = 15
+press_and_hold = false
+automatic_capitalization = false
+automatic_spelling_correction = false
+
+[bootstrap.settings.macos.finder]
+# show_all_files would mean AppleShowAllFiles (hidden files); extensions are
+# handled by the raw AppleShowAllExtensions entry below.
+show_pathbar = true
+show_status_bar = true
+show_extensions_warning = false
+sort_folders_first = true
+preferred_view_style = "list"
+
+# Raw preferences that have no named bootstrap.settings.macos key.
+[bootstrap.settings.macos.defaults.NSGlobalDomain]
+AppleMiniaturizeOnDoubleClick = 0
+AppleKeyboardUIMode = 2
+AppleShowAllExtensions = 1
+NSAutomaticDashSubstitutionEnabled = 0
+NSAutomaticInlinePredictionEnabled = 0
+NSAutomaticPeriodSubstitutionEnabled = 0
+NSAutomaticQuoteSubstitutionEnabled = 0
+NSAutomaticTextCompletionEnabled = 0
+NSAutomaticWindowAnimationsEnabled = 0
+WebAutomaticSpellingCorrectionEnabled = 0
+NSWindowShouldDragOnGesture = 1
+"com.apple.trackpad.forceClick" = 0
+NSGlassDiffusionSetting = 1
+AppleSpacesSwitchOnActivate = 0
+
+[bootstrap.settings.macos.defaults."com.apple.dock"]
+expose-group-apps = 1
+
+[bootstrap.settings.macos.defaults."com.apple.finder"]
+QuitMenuItem = 1
+FinderSpawnTab = 0
+
+[bootstrap.settings.macos.defaults."com.apple.spaces"]
+spans-displays = 1
+
+# Disable the Spotlight search hotkey (ID 64) without touching the rest of the
+# AppleSymbolicHotKeys dictionary.
+[[bootstrap.settings.macos.defaults_entries]]
+domain = "com.apple.symbolichotkeys"
+key = "AppleSymbolicHotKeys"
+path = ["64"]
+value = { enabled = false, value = { parameters = [32, 49, 1048576], type = "standard" } }
+
+[bootstrap.hooks.post-defaults]
+description = "Apply macOS defaults and enable Remote Login"
+run = '''
+killall SystemUIServer Dock Finder 2>/dev/null || true
+/System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings -u || echo "warning: activateSettings failed; settings apply at next login" >&2
+sudo systemsetup -setremotelogin on
+'''
+
+[bootstrap.hooks.final]
+description = "Bootstrap step-ca trust (needs STEP_CA_URL from fnox)"
+run = '''
+state_dir="${XDG_STATE_HOME:-$HOME/.local/state}"
+stamp="$state_dir/step-ca-bootstrap-ok"
+fp="17777a7e865eb4225be5d2e8ca9913c91b0474e84351f4c5d92b20ee09f86ab9"
+if [ -f "$stamp" ] && [ "$(cat "$stamp")" = "$fp" ]; then exit 0; fi
+if [ -z "${STEP_CA_URL:-}" ]; then
+    echo "step-bootstrap: STEP_CA_URL not set; run under 'fnox exec -- mise bootstrap --yes'" >&2
+    exit 1
+fi
+if ! command -v step >/dev/null 2>&1; then
+    echo "step not installed; retrying on next bootstrap" >&2
+    exit 1
+fi
+if ! step ca bootstrap --ca-url "$STEP_CA_URL" --fingerprint "$fp" --install --force; then
+    echo "step-ca unreachable; delete $stamp and retry on the LAN/VPN" >&2
+    exit 1
+fi
+mkdir -p "$state_dir"
+printf '%s\n' "$fp" > "$stamp"
+'''
+
+[tasks.bootstrap]
+description = "Install browse and (personal) set up GitHub auth"
+run = "{{ config_root | quote }}/scripts/macos-setup.sh{% if mise_env is defined and \"personal\" in mise_env %} --personal{% endif %}"

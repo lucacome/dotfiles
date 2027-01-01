@@ -1,10 +1,8 @@
 #!/bin/sh
-# Local checks only (audit finding 14): syntax-check the scripts listed
-# below; validate the listed JSON/TOML only when python3 (+ tomllib/tomli)
-# is available (otherwise warn/skip). A pass covers only those listed files
-# and conditions — not every script/template in the repo. Run before
-# committing. chezmoi diff is intentionally NOT run here — it can print
-# secret-adjacent template output; run it yourself when needed.
+# Local checks for the mise dotfiles setup: syntax-check scripts, validate
+# static JSON/TOML when python3 (+ tomllib/tomli) is available, and run the two
+# isolated behavior tests (skip with exit 77 when their tools are absent).
+# Run before committing.
 set -eu
 
 cd "$(dirname "$0")"
@@ -22,9 +20,7 @@ check() {
 
 # sh -n for POSIX scripts; bash -n for files declaring bash (dash on Linux
 # rejects bash arrays, so sh -n fails CI on valid bash).
-for f in .pre-source-bootstrap.sh \
-    .install-mise.sh \
-    home/bin/executable_rex-pane.sh; do
+for f in dotfiles/bin/rex-pane.sh tests/mise-smoke.sh; do
     if [ -f "$f" ]; then
         check "sh -n $f" sh -n "$f"
     else
@@ -33,19 +29,7 @@ for f in .pre-source-bootstrap.sh \
     fi
 done
 
-# Note: run_onchange_after_chsh.sh.tmpl is excluded — its Go template
-# markers ({ co- if }) make raw `bash -n` fail; it renders to a 3-line
-# script, check via `chezmoi diff >/dev/null 2>&1` by hand when you touch it.
-for f in home/.chezmoiscripts/run_onchange_after_mise.sh.tmpl \
-    home/.chezmoiscripts/run_onchange_after_ohmyzsh.sh.tmpl \
-    home/.chezmoiscripts/darwin/run_once_after_20-github-auth.sh.tmpl \
-    home/.chezmoiscripts/darwin/run_once_after_install-browse.sh \
-    home/.chezmoiscripts/darwin/run_onchange_after_step-bootstrap.sh.tmpl \
-    home/.chezmoiscripts/darwin/run_onchange_before_install-packages.sh.tmpl \
-    home/.chezmoiscripts/linux/run_onchange_before_install-packages.sh.tmpl \
-    home/.chezmoiscripts/darwin/run_onchange_after_configure-dock.sh.tmpl \
-    home/.chezmoiscripts/darwin/run_onchange_after_configure-defaults.sh \
-    home/dot_config/borders/executable_bordersrc; do
+for f in dotfiles/.config/borders/bordersrc scripts/*.sh; do
     if [ -f "$f" ]; then
         check "bash -n $f" bash -n "$f"
     else
@@ -54,12 +38,27 @@ for f in home/.chezmoiscripts/run_onchange_after_mise.sh.tmpl \
     fi
 done
 
-if command -v python3 >/dev/null 2>&1; then
-    for f in home/dot_config/stablebar/config.json \
-        home/dot_config/private_karabiner/private_karabiner.json \
-        home/dot_config/oh-my-posh/shell_theme.omp.json; do
+# Prefer a real python3 binary over PATH: python3 may be a mise shim, and a
+# shim reading this project's mise.toml fails while the checkout is untrusted.
+PY=
+for cand in /opt/homebrew/bin/python3 /usr/bin/python3 python3; do
+    case "$cand" in
+        */*) [ -x "$cand" ] || continue ;;
+    esac
+    if "$cand" -c 'import sys' >/dev/null 2>&1; then
+        PY=$cand
+        break
+    fi
+done
+
+if [ -n "$PY" ]; then
+    for f in dotfiles/.config/stablebar/config.json \
+        dotfiles/.config/karabiner/karabiner.json \
+        dotfiles/.config/oh-my-posh/shell_theme.omp.json \
+        dotfiles/.config/tinycast/settings.json \
+        dotfiles/.config/opencode/cli.json; do
         if [ -f "$f" ]; then
-            check "json $f" python3 -m json.tool "$f"
+            check "json $f" "$PY" -m json.tool "$f"
         else
             echo "FAIL missing $f"
             fail=1
@@ -67,41 +66,45 @@ if command -v python3 >/dev/null 2>&1; then
     done
     # tomllib is 3.11+; fall back to tomli, else skip with a warning
     # rather than failing valid TOML on older Pythons.
-    if python3 -c 'import tomllib' >/dev/null 2>&1 || python3 -c 'import tomli' >/dev/null 2>&1; then
-        check "toml home/package-lists.toml" python3 -c "import sys
+    if "$PY" -c 'import tomllib' >/dev/null 2>&1 || "$PY" -c 'import tomli' >/dev/null 2>&1; then
+        for f in mise.toml mise.macos.toml mise.linux.toml \
+            mise.personal.toml mise.dev.toml fnox.toml .miserc.toml; do
+            check "toml $f" "$PY" -c "import sys
 try: import tomllib
 except ModuleNotFoundError: import tomli as tomllib
-tomllib.load(open(sys.argv[1],'rb'))" home/package-lists.toml
+tomllib.load(open(sys.argv[1],'rb'))" "$f"
+        done
     else
-        echo "warn toml home/package-lists.toml skipped: no tomllib/tomli (need Python 3.11+ or tomli)"
+        echo "warn TOML checks skipped: no tomllib/tomli (need Python 3.11+ or tomli)"
     fi
 else
     echo "warn JSON/TOML checks skipped: python3 not found"
 fi
 
-# Behavior test for the rendered update-all alias: it exits 77 when a
-# prerequisite (git/wt/jq/chezmoi/GNU xargs, renderable template) is missing
-# here — report that as a skip with its reason, and keep output on failure,
-# instead of the generic check() hiding both behind "ok".
-if [ -f tests/update-all.sh ]; then
-    out=$(bash tests/update-all.sh 2>&1) && rc=0 || rc=$?
+# Behavior tests exit 77 when a prerequisite is missing (skip, not fail);
+# keep their output on failure instead of hiding it behind check().
+run_behavior_test() {
+    name="$1"; script="$2"
+    if [ ! -f "$script" ]; then
+        echo "FAIL missing $script"
+        fail=1
+        return
+    fi
+    out=$(bash "$script" 2>&1) && rc=0 || rc=$?
     if [ "$rc" -eq 0 ]; then
-        echo "ok   update-all alias behavior"
+        echo "ok   $name"
     elif [ "$rc" -eq 77 ]; then
-        echo "skip update-all alias behavior: $out"
+        echo "skip $name: $out"
     else
-        echo "FAIL update-all alias behavior"
-        printf '%s' "$out"
-        echo
+        echo "FAIL $name"
+        printf '%s\n' "$out"
         fail=1
     fi
-else
-    echo "FAIL missing tests/update-all.sh"
-    fail=1
-fi
+}
 
-# templates must at least not contain obvious breakage; full render needs
-# BWS + local tools, so only check our own templates parse as text here.
+run_behavior_test "update-all alias behavior" tests/update-all.sh
+run_behavior_test "mise prototype smoke" tests/mise-smoke.sh
+
 echo
 if [ "$fail" -eq 0 ]; then
     echo "all listed checks passed"

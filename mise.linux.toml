@@ -1,0 +1,36 @@
+# Loaded automatically on Linux (auto_env = true in .miserc.toml).
+
+[tools]
+atuin = "latest"
+eza = "latest"
+oh-my-posh = "latest"
+usage = "latest"
+zoxide = "latest"
+
+# Shared Linux packages (Debian/Ubuntu/Raspbian).
+[bootstrap.packages]
+"apt:bat" = "latest"
+"apt:curl" = "latest"
+"apt:fd-find" = "latest"
+"apt:fzf" = "latest"
+"apt:git" = "latest"
+"apt:git-delta" = "latest"
+"apt:git-extras" = "latest"
+"apt:jq" = "latest"
+"apt:openssh-server" = "latest"
+"apt:ripgrep" = "latest"
+"apt:units" = "latest"
+"apt:zsh" = "latest"
+
+[bootstrap.hooks.post-tools]
+description = "Generate zsh completions for the Linux mise tools"
+run = '''
+export PATH="$HOME/.local/share/mise/shims:$PATH"
+mkdir -p "$HOME/.oh-my-zsh/custom/functions"
+if command -v usage >/dev/null 2>&1; then
+    usage --completions zsh > "$HOME/.oh-my-zsh/custom/functions/_usage"
+fi
+if command -v atuin >/dev/null 2>&1; then
+    atuin gen-completion --shell zsh > "$HOME/.oh-my-zsh/custom/functions/_atuin"
+fi
+'''
