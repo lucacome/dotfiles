@@ -44,52 +44,24 @@
 {{-   end -}}
 {{- end -}}
 
+{{/* Derived predicates: consumers read these instead of re-deriving OS/profile combos (see GLOSSARY.md). Brew prefix is a constant: every personal Mac is Apple Silicon (no Intel prefix, brew --prefix, or lookPath discovery — don't re-add). */}}
+{{- $ephemeralLinux := and (eq .chezmoi.os "linux") $ephemeral -}}
+{{- $debianFamily := or (eq $osID "linux-debian") (eq $osID "linux-raspbian") (eq $osID "linux-ubuntu") -}}
+{{- $brewPrefix := "" -}}
+{{- if eq .chezmoi.os "darwin" -}}
+{{-   $brewPrefix = "/opt/homebrew" -}}
+{{- end -}}
+
 [data]
     docker = {{ $docker }}
     ephemeral = {{ $ephemeral }}
     headless = {{ $headless }}
     personal = {{ $personal }}
     osid = {{ $osID | quote }}
+    ephemeralLinux = {{ $ephemeralLinux }}
+    debianFamily = {{ $debianFamily }}
+    brewPrefix = {{ $brewPrefix | quote }}
     accessToken = {{ $accessToken | quote }}
-	zshPlugins = [
-        "git",
-        "git-extras",
-{{ if eq .chezmoi.os "darwin" }}        "macos",{{end}}
-{{ if eq $osID "linux-debian" }}        "debian",{{end}}
-{{ if eq $osID "linux-ubuntu" }}        "ubuntu",{{end}}
-{{ if eq .chezmoi.os "darwin" }}        "brew",{{end}}
-        "chezmoi",
-{{ if lookPath "docker" }}        "docker",{{end}}
-{{ if lookPath "kubectl" }}        "kubectl",{{end}}
-{{ if lookPath "kubectx" }}        "kubectx",{{end}}
-{{ if lookPath "helm" }}        "helm",{{end}}
-        "golang",
-{{ if lookPath "gh" }}        "gh",{{end}}
-        "fzf",
-        "zsh-autosuggestions",
-        "history",
-        "common-aliases",
-{{ if lookPath "eza" }}        "eza",{{end}}
-        "zbell",
-{{ if eq .chezmoi.os "darwin" }}        "vscode",{{end}}
-{{ if eq .chezmoi.os "darwin" }}        "gnu-utils",{{end}}
-{{ if eq .chezmoi.os "darwin" }}        "copybuffer",{{end}}
-{{ if eq .chezmoi.os "darwin" }}        "copyfile",{{end}}
-{{ if eq .chezmoi.os "darwin" }}        "opencode",{{end}}
-        "ssh",
-        "tailscale",
-        "mise",
-        "command-not-found",
-        "yarn",
-        "alias-finder",
-        "aliases",
-        "sudo",
-        "extract",
-        "dirhistory",
-{{ if lookPath "zoxide" }}        "zoxide",{{end}}
-       "bitwarden",
-        "zsh-syntax-highlighting",
-    ]
 
 [git]
     autoCommit = {{ eq .chezmoi.os "darwin" }}
