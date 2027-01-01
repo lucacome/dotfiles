@@ -1,0 +1,203 @@
+# Path to your oh-my-zsh installation.
+export ZSH="$HOME/.oh-my-zsh"
+
+CASE_SENSITIVE="true"
+DISABLE_AUTO_UPDATE="true"
+DISABLE_MAGIC_FUNCTIONS="true"
+HIST_STAMPS="yyyy-mm-dd"
+
+export ZOXIDE_CMD_OVERRIDE=cd
+
+{%- if os() == "macos" %}
+plugins=(
+  git
+  git-extras
+  macos
+  brew
+  golang
+  gh
+  fzf
+  zsh-autosuggestions
+  history
+  common-aliases
+  eza
+  zbell
+  vscode
+  gnu-utils
+  copybuffer
+  copyfile
+  opencode
+  ssh
+  tailscale
+  mise
+  command-not-found
+  yarn
+  alias-finder
+  aliases
+  sudo
+  extract
+  dirhistory
+  zoxide
+  bitwarden
+  zsh-syntax-highlighting
+)
+{%- else %}
+plugins=(
+  git
+  git-extras
+  debian
+  ubuntu
+  fzf
+  zsh-autosuggestions
+  history
+  common-aliases
+  eza
+  zbell
+  ssh
+  mise
+  command-not-found
+  yarn
+  alias-finder
+  aliases
+  sudo
+  extract
+  dirhistory
+  zoxide
+  bitwarden
+  zsh-syntax-highlighting
+)
+{%- endif %}
+
+# autosuggestions: fall back to completions when history has no match
+ZSH_AUTOSUGGEST_STRATEGY=(history completion)
+ZSH_AUTOSUGGEST_USE_ASYNC=1
+
+# syntax highlighting: bracket matching + cursor shape per keymap
+ZSH_HIGHLIGHT_HIGHLIGHTERS=(main brackets cursor)
+
+fpath+=${ZSH_CUSTOM:-${ZSH:-~/.oh-my-zsh}/custom}/plugins/zsh-completions/src
+zstyle ':omz:plugins:eza' 'show-group' yes
+zstyle ':omz:plugins:eza' 'dirs-first' yes
+zstyle ':omz:plugins:eza' 'git-status' yes
+zstyle ':omz:plugins:eza' 'hyperlink' yes
+zstyle ':omz:plugins:eza' 'time-style' long-iso
+zstyle ':omz:plugins:eza' 'color-scale' size
+source $ZSH/oh-my-zsh.sh
+
+source ${HOME}/.aliases
+
+export HISTFILE="$HOME/.zsh_history"
+# 10k entries when atuin keeps the long-term history; larger on dev containers
+# where the atuin init below is skipped.
+{%- if not (mise_env is defined and "dev" in mise_env) %}
+if command -v atuin >/dev/null 2>&1; then
+  export HISTSIZE=10000
+  export SAVEHIST=10000
+else
+  export HISTSIZE=200000
+  export SAVEHIST=200000
+fi
+{%- else %}
+export HISTSIZE=200000
+export SAVEHIST=200000
+{%- endif %}
+
+setopt autocd
+setopt autopushd
+setopt pushdignoredups
+setopt hist_expire_dups_first
+setopt hist_find_no_dups
+setopt hist_ignore_all_dups
+setopt hist_save_no_dups
+setopt hist_reduce_blanks
+setopt share_history
+setopt no_flow_control
+
+bindkey '^ ' autosuggest-accept
+
+command -v nvim >/dev/null 2>&1 && export EDITOR=nvim || export EDITOR=vim
+
+export PAGER=less
+
+# fzf
+export FZF_DEFAULT_OPTS='--height 60% --layout=reverse --border'
+if command -v bat >/dev/null 2>&1; then
+  export FZF_CTRL_T_OPTS="--preview 'bat --style=numbers --color=always {}'"
+elif command -v batcat >/dev/null 2>&1; then
+  export FZF_CTRL_T_OPTS="--preview 'batcat --style=numbers --color=always {}'"
+fi
+
+if command -v wt >/dev/null 2>&1; then eval "$(command wt config shell init zsh)"; fi
+{%- if os() == "macos" %}
+
+# Git commit/tag signing runs ssh-keygen, which only asks ssh-agent and never
+# reads the keychain. Reboot clears the agent, so load keychain-stored keys
+# once there: otherwise every signed commit prompts for the key passphrase.
+if command -v ssh-add >/dev/null 2>&1 && ! ssh-add -T "$HOME/.ssh/id_ed25519_github_signing.pub" >/dev/null 2>&1; then
+  ssh-add --apple-load-keychain -q >/dev/null 2>&1
+fi
+
+# SSH certificate login + connect: refresh the short-lived cert, then run ssh.
+# The email comes from Bitwarden Secrets Manager via fnox at apply time, so
+# this file holds it in plaintext — it is an address, not a credential. Set
+# SSH_PRINCIPAL to override the remote account name.
+# Base64-encoded at render time: shell double-quoting would leave $(...) and
+# backticks in the secret value live at every shell startup.
+_ssh_cert_email="$(printf %s '{{ secret(name="ssh_cert_email") | trim | b64_encode }}' | base64 -d)"
+_ssh_cert_provisioner=pocketid
+
+# True when a non-expired SSH certificate is loaded in the agent. SSH certs
+# cannot renew themselves: the only way to get a fresh one is another login.
+_cert_valid() {
+  local line end exp
+  line=$(ssh-add -L 2>/dev/null | grep -i -- '-cert-v01' | head -1)
+  [[ -n $line ]] || return 1
+  end=$(print -r -- "$line" | ssh-keygen -L -f /dev/stdin 2>/dev/null | sed -n 's/.*to //p')
+  [[ -n $end ]] || return 1
+  exp=$(date -j -f %Y-%m-%dT%H:%M:%S "$end" +%s 2>/dev/null || date -d "$end" +%s 2>/dev/null)
+  [[ -n $exp ]] || return 1
+  (( exp > $(date +%s) + 300 ))
+}
+
+sshl() {
+  if command -v step >/dev/null 2>&1 && ! _cert_valid; then
+    step ssh login "$_ssh_cert_email" \
+      --provisioner "$_ssh_cert_provisioner" \
+      --principal "${SSH_PRINCIPAL:-$(whoami)}" >/dev/null 2>&1 ||
+      print -u2 "sshl: cert refresh failed, trying with the existing cert"
+  fi
+  ssh "$@"
+}
+{%- endif %}
+
+# Function to change directory to GitHub projects
+cdg() {
+    cd ~/src/github.com/$1
+}
+
+# Autocomplete Function
+_comp_cdg() {
+    _files -W ~/src/github.com -/
+}
+
+# Compdef (Completion Definition)
+compdef _comp_cdg cdg
+
+zstyle ':omz:plugins:alias-finder' autoload yes
+zstyle ':omz:plugins:alias-finder' exact yes
+zstyle ':omz:update' verbose minimal
+zstyle ':completion:*' list-colors ${(s.:.)LS_COLORS}
+
+{%- if not (mise_env is defined and "dev" in mise_env) %}
+export POSH_HOSTNAME=${HOST%%.*}
+if command -v atuin >/dev/null; then eval "$(atuin init zsh --disable-up-arrow)"; fi
+if command -v oh-my-posh >/dev/null; then eval "$(oh-my-posh init zsh --config ~/.config/oh-my-posh/shell_theme.omp.json)"; fi
+{%- else %}
+PROMPT="%{$fg[white]%}%n@%{$fg[green]%}%m%{$reset_color%} ${PROMPT}"
+{%- endif %}
+
+{%- if os() == "linux" %}
+unalias age 2>/dev/null || true
+{%- endif %}
+
+{#- vim: set filetype=zsh: -#}

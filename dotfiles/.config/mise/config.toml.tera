@@ -1,0 +1,34 @@
+# Global mise config deployed by mise dot: keeps the OS/profile tool
+# selections active outside the dotfiles checkout. Settings mirror mise.toml.
+[tools]
+bitwarden = "latest"
+bitwarden-secrets-manager = { version = "latest", version_prefix = "bws-v" }
+fnox = "latest"
+{% if os() == "linux" %}
+atuin = "latest"
+eza = "latest"
+oh-my-posh = "latest"
+usage = "latest"
+zoxide = "latest"
+{% if mise_env is defined and "personal" in mise_env %}
+age = "latest"
+neovim = "latest"
+{% endif %}
+{% if mise_env is defined and "dev" in mise_env %}
+node = "latest"
+opencode = "latest"
+rtk = "latest"
+worktrunk = "latest"
+{% endif %}
+{% endif %}
+
+[settings]
+experimental = true
+minimum_release_age = "3h"
+
+[settings.github]
+use_git_credentials = true
+
+[settings.skills]
+auto_sync = true
+prune = true

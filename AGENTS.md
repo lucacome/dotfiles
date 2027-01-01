@@ -1,179 +1,157 @@
 # AGENTS.md
 
-Guidance for coding agents working in this chezmoi repository
-(`~/.local/share/chezmoi`, GitHub `lucacome/dotfiles`).
+Guidance for coding agents working in this dotfiles repository
+(`lucacome/dotfiles`, branch `mise-prototype`). `main` still has the old
+chezmoi source state.
 
 ## Know the layout first
 
-- `.chezmoiroot` contains `home`, so **`home/` is the source state**. Files at
-  the repo root (`README.md`, `AGENTS.md`, `.editorconfig`,
-  `.pre-source-bootstrap.sh`) are never applied to `$HOME`.
-- Files under `home/` map to `$HOME` through chezmoi's naming rules:
-  `dot_` → `.`, `private_` → 0600 (files) / 0700 (dirs),
-  `executable_` → mode 0755,
-  `empty_` → empty file, `.tmpl` → rendered as a Go template. Do not strip or
-  invent these prefixes.
-- Machine- and OS-specific behaviour lives in templates
-  (`home/.chezmoi*.tmpl`, scripts) and in `home/.chezmoiignore.tmpl`. Check
-  both before adding a file: an ignored path silently never deploys on that
-  host.
-- `[data]` available to templates is defined in `home/.chezmoi.toml.tmpl`:
-  `docker`, `ephemeral`, `headless`, `personal`, `osid`, `accessToken`,
-  `zshPlugins`. Use `eq .chezmoi.os "darwin"` / `eq .osid "linux-debian"`
-  rather than hand-rolling OS checks.
+- `mise.toml` — shared settings, `[secrets.fnox]`, `[tools]`,
+  `[bootstrap.secrets]`, `[bootstrap.repos]`, shared `[dotfiles]`.
+- `mise.macos.toml` — auto-loaded on macOS (`auto_env = true` in `.miserc.toml`):
+  brew/cask/mas packages, sshd drop-in, macOS defaults, inline hooks
+  (`post-defaults`, `final` step-ca), `[tasks.bootstrap]` (macOS setup).
+- `mise.linux.toml` — auto-loaded on Linux: apt packages, Linux mise tools,
+  inline `post-tools` completions hook.
+- `mise.personal.toml` — loaded only with `MISE_ENV=personal` (personal Macs,
+  rpi, pve): personal tools/packages/dotfiles, native Dock `apps`, and
+  `[bootstrap.user] login_shell`. Personal Macs and Linux personal hosts both
+  use it; macOS-only entries use `os = "macos"` variants/selectors.
+- `mise.dev.toml` — loaded only with `MISE_ENV=dev` (dev containers/Codespaces):
+  container tools + inline `post-tools` hook.
+- `.miserc.toml` — only `auto_env = true`. Under `mise bootstrap --from` from
+  outside a checkout, set `MISE_AUTO_ENV=true` (project `.miserc.toml` is not
+  discovered from the cloned checkout).
+- `fnox.toml` — BWS provider and logical secret names only. TODO placeholders:
+  `project_id` and BWS key names in `value = "…"`.
+- `dotfiles/` mirrors `$HOME` with real names; templates use `.tera` (Tera v2,
+  not Go templates). `secret(name="…")` reads env vars mapped by
+  `[bootstrap.secrets]` (`GIT_EMAIL`, `SSH_CERT_EMAIL`); fnox supplies them
+  under `fnox exec`. Other helpers used here: `os()`, `mise_env`, `env.HOME`,
+  and filters like `trim`, `b64_encode`, `json_encode`, `dirname`, and similar
+  Tera filters (`config_root` is not available in dotfile templates). Avoid
+  adding `exec()` probes/caches; this repo uses plain OS/profile conditionals
+  and shell runtime checks instead.
+- Permissions are on `[dotfiles]` entries (`permissions = "0600"`/`"0755"`),
+  never in filenames. Personal private dirs are created 0700 by
+  `[bootstrap.directories]` in `mise.personal.toml`.
+- `scripts/macos-setup.sh` is the only bootstrap script: installs the browse CLI
+  on every Mac and, with `--personal` (rendered from `mise_env` in the
+  `[tasks.bootstrap]` run line), sets up the GitHub SSH key + `gh` login. It is
+  guarded by an existing-binary check and a state stamp
+  (`${XDG_STATE_HOME:-$HOME/.local/state}/mise-github-auth-ok`;
+  `FORCE_GITHUB_AUTH=1` forces a rerun).
+- All other setup is declarative or inline in config hooks:
+  `mise.macos.toml` `post-defaults` (killall/activateSettings/Remote Login) and
+  `final` (step-ca trust, stamp), `mise.linux.toml` `post-tools` (completions),
+  `mise.dev.toml` `post-tools` (rtk + find-docs skill). Hooks run on every
+  bootstrap, so keep inline commands idempotent/guarded.
+- `check.sh` is the one local check. `tests/mise-smoke.sh` is the isolated
+  sandbox test (throwaway HOME/XDG/MISE dirs, dummy secrets; never real HOME).
+  `tests/update-all.sh` renders git config via mise in its own throwaway HOME.
+  `check.sh` prefers a real `python3` binary over PATH (PATH `python3` may be a
+  mise shim that fails while the checkout is untrusted).
+- `README.md` is the user-facing guide; keep it in sync when packages, scripts,
+  profiles, or templates change.
 
 ## Edit source state, never `$HOME`
 
-Change files in `home/` and let chezmoi apply them. Editing the live
-`~/.zshrc` or `~/.config/...` directly gets overwritten on the next apply and
-loses the change.
+`$HOME` files are deployed from `dotfiles/`; editing live copies is overwritten
+on the next `mise dot apply`. Edit `dotfiles/...` (or `mise dot edit <target>`).
 
-Validate before committing:
+- `mise dot edit <target>` opens the template source for `template` entries,
+  the file itself for tracked/permissions entries, the declaring config for
+  inline `content`; add `--apply` to apply after editing.
+- `mise dot add` refuses `template` targets; don't bypass it with `--force`.
+- Never commit machine-local files (`miserc.local.toml` etc.) into the repo.
+- `AGENTS.md` at the repo root is repo-only guidance and is never deployed.
+- The old chezmoi `home/` tree was removed on this branch; don't reintroduce
+  `dot_`/`private_`/`executable_` naming or `home/` paths.
+- No hand-written probe/cache logic in templates: use `os()`, `mise_env`, or a
+  normal shell `command -v …` in the rendered file when runtime behavior is
+  needed.
 
-```sh
-./check.sh                   # listed scripts' syntax + conditional listed JSON/TOML (fast, no secrets; JSON needs python3, TOML also tomllib/tomli)
-chezmoi diff >/dev/null 2>&1 # renders every template; exit 0 = renders (never print output: may include secret-backed values)
-chezmoi apply --dry-run --verbose >/dev/null 2>&1
-chezmoi execute-template '{{ .personal }}'   # evaluate a template expression
-chezmoi doctor
-```
-
-After changing any template, render-test it (secret expansion is allowed to
-run — these commands only verify rendering; never print their output):
-
-```sh
-chezmoi execute-template < home/path/to/file.tmpl >/dev/null 2>&1 # exit 0 = renders
-chezmoi diff >/dev/null 2>&1                                   # full render path
-```
-
-Note: `.chezmoi.toml.tmpl` fails standalone (`promptStringOnce` only exists
-during `chezmoi init`), and `chezmoi diff` does not evaluate it — it is not
-diff's test. Test it via the init simulation (dummy prompt values only,
-output discarded):
-
-```sh
-chezmoi execute-template --init --source "$PWD" \
-  --promptString accessToken=dummy-for-render-test \
-  --promptBool headless=false --promptBool ephemeral=false \
-  < home/.chezmoi.toml.tmpl >/dev/null   # exit 0 = renders
-```
-
-`chezmoi apply` is safe to run locally but does modify the machine: install it
-only when intended, and prefer `--dry-run` while iterating.
-
-## Secrets rules (hard requirements)
+## Secrets rules
 
 **Never read, print, echo, log, or paste the BWS access token, any secret
-value, or the machine data file.** This means no `cat`, `grep`, `sed`,
-`head`, `diff`, `jq`, editor, or language-runtime read of:
+value, or machine-local fnox state.** Do not `cat`, `grep`, `sed`, `head`,
+`diff`, `jq`, or open in an editor:
 
-- `~/.config/chezmoi/chezmoi.toml` (holds `[data].accessToken`)
-- anything under `~/.config/chezmoi/` that may contain tokens or state
-- the output of `chezmoi data`, `chezmoi execute-template '{{ .accessToken }}'`,
-  `bws secret get/list`, `env`/`printenv`, or any command that expands a token
+- `~/.config/fnox/config.toml`, `fnox.local.toml`
+- output of `fnox exec`, `fnox get`, `fnox list`, `bws secret list/get`,
+  `env`/`printenv`, or anything expanding a secret
 
-Bad: `cat ~/.config/chezmoi/chezmoi.toml`, `chezmoi data`,
-`chezmoi execute-template '{{ .accessToken }}'`, `bws secret get <id>`.
+Do not ask the user to paste a secret. If a secret is missing, name the env
+var/fnox key and point to `fnox init --global` /
+`fnox set --global BWS_ACCESS_TOKEN --provider age` (or exporting
+`BWS_ACCESS_TOKEN`). For template render tests use dummy values
+(`GIT_EMAIL=dummy@example.invalid`,
+`SSH_CERT_EMAIL=dummy-cert@example.invalid`, `STEP_CA_URL=https://step-ca.invalid`).
+The public CA fingerprint in `mise.macos.toml`'s final hook is safe to commit;
+the CA URL comes from `$STEP_CA_URL` via `fnox exec`. Never commit secrets,
+tokens, private keys, or identifiers from Bitwarden Secrets Manager.
+`scripts/macos-setup.sh` creates `~/.ssh/id_ed25519_github` at bootstrap time.
 
-Good: inspect `home/.chezmoi.toml.tmpl` (the template, not the rendered file)
-and use the UUIDs already written in the templates. If a task genuinely
-requires a secret value, stop and ask the human to run the command and share
-only the non-secret outcome — never ask them to paste the secret either.
+## Machine profiles
 
-- Never commit secret values, tokens, private keys, or personal identifiers
-  (email addresses, internal hostnames) that live in Bitwarden Secrets Manager.
-- Templates fetch secrets by UUID with `bitwardenSecrets` / `bws`, e.g.
-  `{{ (bitwardenSecrets "<uuid>" .accessToken).value | trim | quote }}`. Do not
-  resolve the UUID to a value; the UUID alone is what the code needs.
-- If a command fails because a token is missing or expired, report that and
-  point the human at `chezmoi init` / the BWS token prompt. Do not go looking
-  for the token yourself.
-- Public material (e.g. the CA fingerprint in `step-bootstrap.sh.tmpl`) may be
-  committed. The CA URL is not public and stays in Bitwarden.
-
-## Scripts
-
-`home/.chezmoiscripts/` runs in filename order; the leading number is the
-ordering key.
-
-- `run_once_*` runs once per machine (state in chezmoi's `scriptState`
-  bucket). `run_onchange_*` re-runs when the script content changes.
-- A templated `run_onchange_` script that must re-run when a *different* file
-  changes needs that file's hash in a comment — see the `sha256sum` line in
-  `run_onchange_after_mise.sh.tmpl`. Exception: scripts that `include` the
-  file (e.g. `package-lists.toml` via `include | fromToml`) get the
-  re-run for free, since the rendered script content changes.
-- Reset a stuck one-shot script with
-  `chezmoi state delete-bucket --bucket=scriptState && chezmoi apply`.
-- Scripts must be idempotent and must degrade gracefully when a tool or the
-  network is missing (follow the existing `exit 0` / `exit 1` retry pattern
-  instead of failing the whole apply).
+- `MISE_ENV=personal` on personal Macs and rpi/pve; select once in
+  `~/.config/mise/miserc.local.toml` (`env = ["personal"]`) or pass `-E personal`.
+- `MISE_ENV=dev` in dev containers/Codespaces (`env = ["dev"]` or `-E dev`).
+- Non-personal Macs use only base + `mise.macos.toml` (no profile).
+- Dev containers never run `[bootstrap.user]` (it lives in `mise.personal.toml`).
+- `mise.macos.toml` / `mise.linux.toml` rely on `.miserc.toml` `auto_env`; under
+  `mise bootstrap --from` from outside the checkout set `MISE_AUTO_ENV=true`.
 
 ## Test and verify
 
-- Shell script syntax: `bash -n <file>` / `sh -n <file>` (or `./check.sh`
-  for the scripts it lists + listed JSON when python3 is present, listed TOML
-  additionally needing tomllib/tomli; use each file's declared interpreter —
-  `bash -n` for bash files).
-- **After changing any template, test rendering before committing:**
-  `chezmoi execute-template < file.tmpl >/dev/null 2>&1` checks one template
-  renders; `chezmoi diff >/dev/null 2>&1` renders everything through the real path. The
-  loud-failure cases to watch: unknown functions, `{{- /*` comment spacing
-  (`-` immediately followed by `/` breaks the lexer), and string
-  concatenation (Go templates have no `+` — use `printf`).
-- `git config` changes: `chezmoi apply ~/.config/git/config` then
-  `git config --global --get user.signingkey` to confirm the merge (a full
-  `--list` would print the Bitwarden-backed `user.email`).
-- The mise script emits zsh completions; re-run apply if completions look
-  stale.
-- There is no test suite beyond `./check.sh`. Treat `./check.sh` +
-  template render tests + `chezmoi diff >/dev/null 2>&1` + `chezmoi apply --dry-run >/dev/null 2>&1` as the
-  checks, and mention in the commit message what was verified on which OS.
+```sh
+./check.sh                    # syntax + JSON/TOML + update-all + mise smoke
+./tests/mise-smoke.sh         # isolated base/personal/dev checks
+mise trust                    # once per checkout before running mise commands
+mise config explain           # check for unknown/ignored keys
+mise -E personal tasks validate
+fnox exec -- mise -E personal dot diff >/dev/null 2>&1   # renders templates without printing values
+```
+
+- `tests/mise-smoke.sh` covers base/personal/dev apply + convergence
+  (`mise dot diff`), rendered zsh/git syntax, JSONC validity, modes, gating,
+  dry-runs, macOS task dispatch (`--personal` only when personal), and TOML.
+  Run `mise trust` once before using mise directly; `check.sh` itself prefers a
+  real Python so it works untrusted.
+- Template edits: test through `tests/mise-smoke.sh` or a throwaway sandbox
+  (`mise dot diff`/`mise dot apply` with dummy secrets). Never print rendered
+  files that could contain real secrets.
+- JSON/TOML validation needs `python3` with `tomllib`/`tomli`; syntax checks
+  cover `sh -n` / `bash -n` per file.
+- macOS defaults/hook behavior is only dry-run tested (`bootstrap macos
+  defaults apply --dry-run` reads current values without writing); avoid
+  applying hooks/system files to the host while iterating.
+- Linux branches (`mise.linux.toml`, `mise.dev.toml`, Tera linux branches) are
+  translated but untested on a Linux host; if you touch them, say what was not
+  run.
 
 ## Style
 
-- Follow `.editorconfig` (LF, UTF-8, final newline, no trailing whitespace,
-  4 spaces; 2 for JSON/Markdown/YAML).
-- Match the surrounding file: templates use `{{- ... -}}` whitespace control to
-  keep rendered configs tidy.
-- Comments explain *why* (a workaround, a hostname quirk, a security
-  decision), not what the line does. Keep them; they carry machine-specific
-  knowledge that is not obvious from the code.
-- Keep changes small and task-scoped. Do not reformat unrelated files, and do
-  not add tooling, linters, or CI that the repo does not already use.
-  (`./check.sh` is the one local check this repo uses — keep it in sync when
-  scripts are added.)
-- Keep `README.md` in sync in the same change whenever packages, scripts,
-  or templates it describes change (package profiles, install summaries,
-  structure tree).
+- Follow `.editorconfig` (LF, UTF-8, final newline, no trailing whitespace;
+  4 spaces, 2 for JSON/Markdown/YAML).
+- Keep config minimal: declarative `[bootstrap.*]`/`[dotfiles]` first; use
+  inline hooks for one-off commands and a script only for real logic
+  (interactive auth, retries). No new cache/probe machinery in templates.
+- Tera whitespace control (`{%- … -%}`) matters; comments explain *why*
+  (machine quirks, privacy/security decisions), not what the line does. Avoid
+  Tera v1 helpers that warn (`concat` → spread `[...a, ...b]`).
+- Keep changes small and task-scoped; no unrelated reformats, no new tooling/
+  linters/CI beyond the existing `check.sh` / `.github/workflows/checks.yml`.
+  Keep `README.md` in sync when packages/scripts/templates/profiles change.
 
 ## Committing
 
-- Default branch is `main`; history is linear-ish and commit messages are
-  short imperative phrases (sometimes generated by chezmoi's auto-commit on
-  macOS).
-- **Work in a `wt` worktree, not the main checkout.** Before editing, create
-  a worktree + branch with Worktrunk and work there, so `main` in the
-  primary checkout never moves during a task:
-
-  ```sh
-  wt switch -c <branch-name>   # new branch in its own worktree
-  ```
-
-  Test from the worktree (`chezmoi --source "$PWD" diff >/dev/null`), commit there,
-  then push the branch and open a PR:
-
-  ```sh
-  git push -u origin <branch-name>
-  gh pr create --title "<short imperative title>" --fill
-  ```
-
-  Merge from the browser/GitHub. Do not commit agent work directly to
-  `main` in the primary checkout. (Manual `chezmoi add`/`edit` in the main
-  checkout can still auto-push to `main` via `autoCommit`/`autoPush` in
-  `.chezmoi.toml.tmpl` — that's the human-only path; agents use `wt`.)
-- Never `git push --force` to `main`, never rewrite published history, and
-  never commit anything that `chezmoi diff` would reveal as a secret.
-- If a change needs a machine reboot, logout, or a re-login (Dock, keyboard,
-  SSH agent), say so in the PR/commit description rather than assuming it
-  applied live.
+- Default branch is `main`; history is linear-ish with short imperative
+  subjects (e.g. `mise global`, `worktree (#14)`).
+- **Work in a `wt` worktree, not the main checkout.** Before editing, create a
+  worktree + branch with Worktrunk (`wt switch -c <branch-name>`; add
+  `--base=@` when continuing from the current branch) and do edits/tests there.
+  Push the branch and open a PR; merge from GitHub. Do not commit agent work
+  directly to `main`.
+- Never `git push --force` to `main` or rewrite published history; never commit
+  anything that could expose secrets (see Secrets rules).

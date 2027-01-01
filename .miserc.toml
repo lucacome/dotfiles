@@ -1,0 +1,3 @@
+# Settings read before config discovery. auto_env makes mise load
+# mise.macos.toml / mise.linux.toml for the current platform.
+auto_env = true

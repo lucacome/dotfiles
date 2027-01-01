@@ -1,0 +1,18 @@
+# Loaded when MISE_ENV=dev (dev containers / Codespaces).
+[tools]
+node = { version = "latest", os = ["linux"] }
+opencode = { version = "latest", os = ["linux"] }
+rtk = { version = "latest", os = ["linux"] }
+worktrunk = { version = "latest", os = ["linux"] }
+
+[bootstrap.hooks.post-tools]
+description = "Initialize RTK and the find-docs skill"
+run = '''
+export PATH="$HOME/.local/share/mise/shims:$PATH"
+if command -v rtk >/dev/null 2>&1 && { [ ! -f "$HOME/.claude/RTK.md" ] || [ ! -f "$HOME/.config/opencode/plugins/rtk.ts" ]; }; then
+    rtk init -g --opencode </dev/null || { echo "rtk init failed; retrying on next bootstrap" >&2; exit 1; }
+fi
+if [ ! -f "$HOME/.agents/skills/find-docs/SKILL.md" ]; then
+    npx -y skills add upstash/context7 --skill find-docs --global -y </dev/null || { echo "find-docs skill install failed; retrying on next bootstrap" >&2; exit 1; }
+fi
+'''

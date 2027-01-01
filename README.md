@@ -1,252 +1,177 @@
 # dotfiles
 
-Personal dotfiles managed with [chezmoi](https://www.chezmoi.io/), targeting
-macOS and Linux.
+Personal dotfiles for macOS and Linux, managed with
+[mise dotfiles](https://mise.jdx.dev/dotfiles.html) and
+[fnox](https://fnox.jdx.dev/) (Bitwarden Secrets Manager). This branch replaces
+the old chezmoi setup; the chezmoi source was removed.
 
-The repository root is not the chezmoi source state: `home/` is, via
-`.chezmoiroot`. Top-level files (`README.md`, `AGENTS.md`, `.editorconfig`,
-`.pre-source-bootstrap.sh`) are repo housekeeping and never land in `$HOME`.
+Status: **prototype, tested in isolated macOS sandboxes only** (mise 2026.12.12).
+Linux support is written for pve/rpi and Debian-based dev containers but has not
+been applied on a Linux host yet. Use a scratch VM/container before running it
+on a real machine.
 
-## Setup
+## Layout
+
+```text
+mise.toml            shared settings, tools, secrets, repos, dotfiles
+mise.macos.toml      macOS: brew/cask/mas packages, defaults, hooks, bootstrap task
+mise.linux.toml      Linux: apt packages, mise tools, completions hook
+mise.personal.toml   MISE_ENV=personal: personal Macs + rpi/pve (packages, dotfiles, user, Dock apps)
+mise.dev.toml        MISE_ENV=dev: dev containers (node/opencode/rtk/worktrunk + init hook)
+.miserc.toml         auto_env = true (loads mise.macos.toml/mise.linux.toml by OS)
+fnox.toml            BWS provider + logical secret names (no values)
+dotfiles/            $HOME mirror (.zshrc.tera, .config/..., ...)
+scripts/macos-setup.sh   the only bootstrap script (browse install; personal GitHub auth)
+tests/mise-smoke.sh  isolated sandbox test (throwaway HOME/XDG/MISE dirs)
+check.sh             syntax + JSON/TOML + behavior tests
+```
+
+## Machines / profiles
+
+| Machine | Config files |
+|---|---|
+| Non-personal Mac | `mise.toml` + `mise.macos.toml` |
+| Personal Macs (studio, mbair) | base + macos + `mise.personal.toml` (`MISE_ENV=personal`) |
+| Linux pve, rpi | base + linux + `mise.personal.toml` (`MISE_ENV=personal`) |
+| Dev containers / Codespaces | base + linux + `mise.dev.toml` (`MISE_ENV=dev`) |
+
+Select the profile once per machine in `~/.config/mise/miserc.local.toml`
+(`env = ["personal"]` or `env = ["dev"]`), or per run with `-E personal` / `-E dev`.
+`mise.macos.toml` / `mise.linux.toml` are auto-loaded through `auto_env = true`
+in `.miserc.toml`. When running `mise bootstrap --from` from outside a checkout,
+set `MISE_AUTO_ENV=true` (project `.miserc.toml` is not discovered from the
+cloned checkout).
+
+## Secrets (fnox)
+
+`fnox.toml` holds the BWS provider and logical names, never values. Two
+placeholders must be filled in first:
+
+- `project_id` → your BWS project UUID (or delete it and export `BWS_PROJECT_ID`).
+- the BWS secret key names in `value = "…"` (`git-email`, `ssh-cert-email`,
+  `step-ca-url`).
+
+Per-machine setup (age/keychain provider config is documented by fnox):
 
 ```sh
-sh -c "$(curl -fsLS get.chezmoi.io)" -- init --apply lucacome
+fnox init --global
+fnox set --global BWS_ACCESS_TOKEN --provider age
 ```
 
-The first apply prompts once for the Bitwarden Secrets Manager access token and
-stores it in `~/.config/chezmoi/chezmoi.toml` as `[data].accessToken`.
+`env = "exec"` and `redact_exec = true` keep secrets out of interactive shells
+and redact piped command output. In CI, export `BWS_ACCESS_TOKEN` instead.
 
-The pre-source hook (`.pre-source-bootstrap.sh`) installs Homebrew (if missing, macOS
-only), mise, and the `bws` CLI before templates are rendered, because the
-secret templates call `bws`. Remaining mise tools install at the end of the
-same apply. On Linux it uses `sudo` for apt when not already root, and fails
-if the mise GPG key download comes back empty.
+Templates read secrets through `secret(name="…")`, which maps env vars declared
+in `[bootstrap.secrets]` (`GIT_EMAIL`, `SSH_CERT_EMAIL`). `fnox exec -- mise
+bootstrap --yes` injects those plus `STEP_CA_URL` (used by the macOS final hook).
+Without fnox, `mise bootstrap --prompt-secrets --yes` prompts for the two
+template secrets (you still need `STEP_CA_URL` in the environment).
 
-oh-my-zsh itself is a shallow git clone into `~/.oh-my-zsh` by
-`run_onchange_after_ohmyzsh.sh.tmpl` (clones once if missing, never touches
-an existing clone — updates are manual, e.g. `omz update`) — only the
-plugin archives are chezmoi externals.
+## Usage
 
-Machines are classified in `.chezmoi.toml.tmpl`:
-
-| Hostname | Result |
-|---|---|
-| `rpi`, `pve` | headless + personal |
-| `studio`, `mbair` | personal |
-| anything else, on a TTY | prompts for `headless` and `ephemeral` |
-| codespaces, devcontainers, vagrant | ephemeral + headless + docker |
-| anything else, no TTY | ephemeral + headless (guessed and saved — loud warning printed; re-run `chezmoi init` interactively if wrong) |
-
-These flags feed `[data]` (`docker`, `ephemeral`, `headless`, `personal`,
-`osid`) and drive both the templates and `.chezmoiignore.tmpl` — personal-only
-files (`.ssh`, ghostty, tmux config, psql) and OS-specific trees are skipped per
-machine. `headless` additionally skips GUI configs (ghostty, karabiner,
-aerospace, stablebar, borders, rex, raycast commands); `docker` is true only
-in the environments the template detects — Codespaces/remote containers
-(`CODESPACES`/`REMOTE_CONTAINERS_IPC` set), `vagrant`/`vscode` usernames, or
-Linux with `/.dockerenv` present. Unrecognized containers without
-`/.dockerenv` leave `docker=false`.
-
-## Secrets
-
-Anything that should not be public (git email, CA URL, SSH cert email) lives in
-Bitwarden Secrets Manager. The access token is prompted once by
-`promptStringOnce` and kept in `~/.config/chezmoi/chezmoi.toml`, machine-local
-and never in the repo. `chezmoi data` prints it, so do not share that output.
-
-Templates read a secret by its UUID:
-
-```gotemplate
-email = {{ (bitwardenSecrets "<secret-uuid>" .accessToken).value | trim | quote }}
-```
-
-or, for tools that want the value in their own environment:
-
-```gotemplate
-export GITHUB_TOKEN={{ output "bws" "run" "--" "printenv" "github_token" | trim | quote }}
-```
-
-List keys and IDs with:
+Install mise first on a clean machine (for example `curl https://mise.run | sh`,
+then add `~/.local/bin` to `PATH`). From a checkout:
 
 ```sh
-BWS_ACCESS_TOKEN="$(chezmoi execute-template '{{ .accessToken }}')" \
-  bws secret list -o table
+git clone https://github.com/lucacome/dotfiles.git ~/src/dotfiles
+cd ~/src/dotfiles
+mise trust
+mise bootstrap --only tools
+mise x fnox -- fnox init --global
+mise x fnox -- fnox set --global BWS_ACCESS_TOKEN --provider age
+mise x fnox -- fnox exec -- mise bootstrap --yes
 ```
 
-The token is expanded inside the command, never printed. Do not `cat
-~/.config/chezmoi/chezmoi.toml` and do not run `chezmoi data` in a shared
-terminal — both expose the access token.
+`mise x fnox --` is needed on a fresh machine until the dotfiles (which put mise
+shims on `PATH`) are applied; afterwards plain `fnox` works.
 
-Nothing non-public goes into the repo itself: no secret values, no tokens, and
-nothing secret in `[data]`.
-
-## What gets installed
-
-- **macOS**: `brew bundle` over `[darwin.brews]`/`[darwin.casks]` in
-  `home/package-lists.toml` (script:
-  `run_onchange_before_install-packages.sh.tmpl`), plus the App Store build
-  of Bitwarden (Touch ID) via `mas`.
-- **Linux** (Debian, Raspbian, Ubuntu): the apt list in `[linux.apt]` in the
-  same `package-lists.toml`.
-- **mise** (`~/.config/mise/config.toml.tmpl`, rendered from `[mise.shared]`
-  + `[linux.mise.shared]`/`[linux.mise.personal]`/`[linux.mise.ephemeral]`
-  in `package-lists.toml`): `bitwarden`, `bitwarden-secrets-manager`
-  everywhere; every Linux machine also gets `atuin`, `eza`, `oh-my-posh`,
-  `usage`, `worktrunk`, `zoxide`; Linux personal machines additionally get `age`,
-  `neovim`; ephemeral Linux machines (dev containers; also unknown hosts
-  initialized without a TTY) additionally get `node`, `opencode`, `rtk`.
-- **oh-my-zsh** is cloned by `run_onchange_after_ohmyzsh.sh.tmpl`; the plugin
-  archives (zsh-completions) are fetched as chezmoi externals from
-  `.chezmoiexternal.toml.tmpl`, refreshed weekly. The plugin list is
-  `[data].zshPlugins` in `.chezmoi.toml.tmpl`.
-
-## Contents
-
-### Shell
-
-| Tool | Purpose |
-|---|---|
-| [Zsh](https://www.zsh.org/) + [Oh My Zsh](https://ohmyz.sh/) | Shell, plugins from `[data].zshPlugins` |
-| [oh-my-posh](https://ohmyposh.dev/) | Prompt theme (`shell_theme.omp.json`) |
-| [Atuin](https://atuin.sh/) | Shell history with sync (`disable-up-arrow`) |
-| [zoxide](https://github.com/ajeetdsouza/zoxide) | `cd` replacement (`ZOXIDE_CMD_OVERRIDE=cd`) |
-
-`~/.zshenv` sets `PATH` and locale only, so non-interactive shells (ssh, cron,
-scripts) get the same environment. `~/.zshrc` holds everything interactive:
-oh-my-zsh plugins, history capped at 10k when atuin is present (atuin keeps the long term) and 200k otherwise, `autocd`/`autopushd`,
-`Ctrl+Space` to accept an autosuggestion, fzf defaults, `cdg`, and on macOS the
-`sshl` wrapper that renews the step-issued SSH certificate before connecting.
-`~/.zprofile` loads Homebrew (`HOMEBREW_NO_ANALYTICS`, prefers Homebrew curl).
-
-### Terminal and multiplexer
-
-| Tool | Purpose |
-|---|---|
-| [Ghostty](https://ghostty.org/) | Terminal (macOS, personal machines only) |
-| [tmux](https://github.com/tmux/tmux) | Multiplexer (installed on every macOS machine via shared brews; only its config is personal-only — Rex covers this role on macOS) |
-
-### Git
-
-`~/.config/git/config` is templated: SSH commit signing with the separate
-`id_ed25519_github_signing` key (see below), delta as pager and diff filter, rebase-on-pull, `zdiff3`
-conflicts, rerere, `gh` as credential helper on macOS, and `hk` commit
-hooks. Note `git maintenance` is scoped to this repo.
-
-`run_once_after_20-github-auth.sh.tmpl` creates `~/.ssh/id_ed25519_github`,
-logs in with `gh`, and registers that key — it never touches the default
-`~/.ssh/id_ed25519`. The matching `Host github.com` block lives in
-`~/.ssh/config`. The final `ssh -T git@github.com` check exits non-zero on
-failure so the one-shot script retries next apply (note: ssh exits 1 even
-on successful GitHub auth, so the script greps captured output rather than
-piping under `pipefail`).
-
-Git commit signing uses a separate key: `user.signingkey` in
-`~/.config/git/config` points to `~/.ssh/id_ed25519_github_signing.pub`.
-Git signs with the matching private key, `~/.ssh/id_ed25519_github_signing`,
-and uses the `.pub` file for verification (`ssh-keygen` generates both).
-Neither is created by any script — copy both manually to each new personal
-machine (TODO: fetch it from Bitwarden (bw) instead of BWS so it can be rendered by
-template; not decided yet — don't re-flag as missing).
-
-Re-run after rotating the key:
+Day-to-day dotfiles commands need the secret env from fnox:
 
 ```sh
-chezmoi state delete-bucket --bucket=scriptState && chezmoi apply
+fnox exec -- mise dot diff
+fnox exec -- mise dot apply
+fnox exec -- mise dot status
+mise dot edit ~/.zshrc          # opens the source template; add --apply to render (needs fnox exec)
 ```
 
-### macOS desktop
+Live edits:
 
-| Tool | Purpose |
-|---|---|
-| [AeroSpace](https://github.com/nikitabobko/AeroSpace) | Tiling window manager |
-| [StableBar](https://github.com/Seb-GRAF/StableBar) | Menu bar widgets (`stablebar/config.json`) |
-| [JankyBorders](https://github.com/FelixKratz/JankyBorders) | Focused window border |
-| [Karabiner-Elements](https://karabiner-elements.pqrs.org/) | Keyboard remapping |
-| [Raycast](https://www.raycast.com/) | Launcher; script commands in `raycast-commands/` |
-| [Rex](https://rex.app/) | Terminal panes, routed via `bin/rex-pane.sh` |
+- `template` targets (`*.tera`): edit the source (`mise dot edit <target>` opens
+  it). Hand edits to the rendered file are detected and warned about before
+  overwrite; `mise dot add` refuses templates.
+- `copy` targets: edit live, save back with `mise dot add <target>` (or
+  `mise dot add --changed`).
+- `mise.toml` `[dotfiles]` controls which files deploy; `variants` and the
+  profile files control OS/profile gating.
 
-`rex-pane.sh` sends the direction keys to Rex panes when Rex is frontmost and
-falls through to AeroSpace otherwise. System defaults and the Dock are set by
-`run_onchange_after_configure-defaults.sh` and
-`run_onchange_after_configure-dock.sh.tmpl`. Note `configure-defaults.sh` enables
-Remote Login (`systemsetup -setremotelogin on`) on every changed apply, with SSH
-restricted to key/certificate login by an `sshd_config.d` drop-in (no password
-or root login).
+## What bootstrap manages
 
-GNU tools: interactive shells get them via the oh-my-zsh `gnu-utils` plugin
-(hashes `gxargs`→`xargs` etc. when the `g*` binaries exist — `findutils` is
-in `[darwin.brews.shared]`). Git aliases run under `sh`, so the macOS git
-config renders `gxargs` directly.
+- **Packages**: brew/cask/mas in `mise.macos.toml` (plus personal brew/casks in
+  `mise.personal.toml`); Debian/Ubuntu apt in `mise.linux.toml`. mise installs
+  Homebrew formulae/casks itself, so Homebrew does not need to be installed first.
+- **Tools**: `bitwarden`, `bitwarden-secrets-manager` (`bws-v` prefix), `fnox`;
+  Linux `atuin`, `eza`, `oh-my-posh`, `usage`, `zoxide`; personal Linux `age`,
+  `neovim`; dev containers `node`, `opencode`, `rtk`, `worktrunk`.
+- **Global mise config** (`~/.config/mise/config.toml`): mirrors the
+  OS/profile tool selections and settings so installed tools stay active
+  outside the dotfiles checkout.
+- **Repos**: oh-my-zsh, zsh-completions, zsh-autosuggestions,
+  zsh-syntax-highlighting, tpm via `[bootstrap.repos]` (cloned if missing;
+  legacy non-Git dirs from the old archive setup are moved aside by the
+  `pre-repos` hook).
+- **macOS settings** (`mise.macos.toml`): declarative Dock/Finder/keyboard/global
+  defaults, Spotlight hotkey via `[[bootstrap.settings.macos.defaults_entries]]`,
+  and the `/etc/ssh/sshd_config.d` drop-in. `post-defaults` is an inline hook
+  (`killall`, `activateSettings`, `sudo systemsetup -setremotelogin on`);
+  `final` is an inline hook for `step ca bootstrap` using `$STEP_CA_URL` with a
+  state stamp.
+- **Personal extras** (`mise.personal.toml`): personal brew/casks and dotfiles
+  (macOS GUI apps on macOS only), native Dock app list via
+  `[bootstrap.settings.macos.dock] apps`, and `[bootstrap.user]`.
+- **Dev containers** (`mise.dev.toml`): extra mise tools and an inline
+  `post-tools` hook for `rtk init` + the Context7 find-docs skill.
+- **Linux hook** (`mise.linux.toml`): inline `post-tools` hook generating zsh
+  completions for `usage`/`atuin`.
+- **`scripts/macos-setup.sh`**: the single bootstrap task on macOS — installs the
+  browse CLI on every Mac and, with `--personal`, sets up the GitHub SSH key and
+  `gh` login (stamp guard; `FORCE_GITHUB_AUTH=1` forces a rerun).
 
-### Tool management
-
-[mise](https://mise.jdx.dev/) manages tool versions not covered by the OS
-package manager. `run_onchange_after_mise.sh.tmpl` re-runs only when the mise
-config changes, regenerates zsh completions, and on ephemeral Linux
-initializes RTK (`rtk init -g --opencode` creates `~/.claude/RTK.md` and the
-OpenCode plugin) when either output is missing, and installs Context7's
-`find-docs` skill (`npx skills add upstash/context7 --skill find-docs --global -y`) when
-missing — ephemeral Linux containers use the `ctx7` CLI skill instead of the
-Context7 MCP server (excluded in `opencode.jsonc.tmpl` on ephemeral Linux).
-
-### Aliases
-
-Aliases are templated per OS and available tools (`home/dot_aliases.tmpl`):
-
-| Alias | Command |
-|---|---|
-| `update` | Full system update (brew/apt), mise, npm, gh extensions, then `chezmoi update` and global skills update (`npx -y -q skills update -g -y`) |
-| `cat` | `bat` / `batcat` |
-| `ls` / `la` / `ll` / `lrt` / `lart` | `eza` variants with git integration (a function, so `ls -t` etc. still work) |
-| `fd` | `fdfind` |
-| `sed` / `grep` / `tar` / `awk` / `units` | GNU variants when installed |
-
-On the Proxmox host `pve` there are also `update-apps` and `update-lxcs`.
-
-## Structure
+## Testing
 
 ```sh
-home/                          # chezmoi source state (see .chezmoiroot)
-├── .chezmoi.toml.tmpl         # config template: prompts, [data], plugins, git
-├── .chezmoiexternal.toml.tmpl # plugin archives (zsh-completions, tpm)
-├── package-lists.toml         # brew/apt/mise lists rendered by install scripts
-├── .chezmoiignore.tmpl        # per-OS / per-profile exclusions
-├── .chezmoiscripts/
-│   ├── run_onchange_after_mise.sh.tmpl
-│   ├── run_onchange_after_ohmyzsh.sh.tmpl  # clone oh-my-zsh if missing
-│   ├── darwin/                # brew bundle, defaults, dock, github auth, step CA
-│   └── linux/                 # apt packages, chsh
-├── bin/                       # rex-pane.sh
-├── raycast-commands/          # Raycast script commands
-├── dot_aliases.tmpl           # shell aliases (OS-aware)
-├── dot_zprofile.tmpl          # Homebrew env
-├── dot_zshenv.tmpl            # PATH and locale for every shell
-├── dot_zshrc.tmpl             # zsh + oh-my-zsh config
-├── empty_dot_hushlogin        # no "last login" banner
-├── private_dot_ssh/           # config.tmpl, authorized_keys, socket dir
-└── dot_config/
-    ├── aerospace/             # tiling WM
-    ├── atuin/                 # shell history
-    ├── borders/               # window borders
-    ├── ghostty/               # terminal
-    ├── git/                   # git config (templated)
-    ├── mise/                  # tool versions
-    ├── oh-my-posh/            # prompt theme
-    ├── opencode/              # opencode config
-    ├── private_karabiner/     # keyboard config
-    ├── stablebar/             # menu bar
-    └── tmux/                  # tmux.conf (tpm plugins)
+./tests/mise-smoke.sh   # or: /bin/sh tests/mise-smoke.sh
+./check.sh              # syntax, JSON/TOML, update-all alias test, mise smoke
 ```
 
-Local checks before committing: `./check.sh` (syntax-checks the scripts it
-lists; validates the listed JSON when python3 is present, and the listed TOML
-additionally needs tomllib/tomli — otherwise warns/skips; runs the
-`update-all` alias behavior test in `tests/update-all.sh` when git, wt, jq,
-chezmoi and a GNU xargs (`gxargs` on macOS) are present and the gitconfig
-template renders with local chezmoi data — otherwise reports it skipped; a
-pass covers only those listed files).
-Template rendering is verified with `chezmoi diff >/dev/null 2>&1` after any
-`.tmpl` change (see AGENTS.md).
+`tests/mise-smoke.sh` applies base/personal/dev profiles into throwaway
+HOME/XDG/MISE dirs with dummy secrets, then checks convergence (`mise dot diff`),
+rendered zsh/git syntax, JSONC validity, file modes, profile/OS gating,
+`bootstrap --only dotfiles --dry-run`, `bootstrap --only files --dry-run`,
+task dispatch, `tasks validate`, and TOML parsing where Python `tomllib` is
+available. `check.sh` also runs `tests/update-all.sh` (renders the git config via
+mise in its own sandbox; skips when mise/wt/jq/GNU xargs are absent).
 
-See [AGENTS.md](AGENTS.md) for the editing workflow, chezmoi naming rules, and
-what to check before committing.
+`mise trust` is needed before running mise commands in the checkout; `check.sh`
+prefers a real `python3` binary so it works before trust is set.
+
+## Known differences / TODO
+
+- **Hooks run every bootstrap.** Inline `post-defaults` restarts Finder/Dock and
+  runs `sudo systemsetup` on every bootstrap; the `step-ca` final hook is
+  fingerprint-stamped (delete `${XDG_STATE_HOME:-$HOME/.local/state}/step-ca-bootstrap-ok`
+  to rerun). macOS named defaults keys use mise's bool/int types, so the first
+  run rewrites some original ints/reals.
+- **Dock apps** are a fixed ordered list in `mise.personal.toml`; every listed
+  app must exist on the personal Mac before mise applies a changed layout.
+- **`mas:1352778147`** fails rather than warning if the App Store isn't signed
+  in; skip packages or sign in first.
+- **Tap-qualified Homebrew entries** (`brew:felixkratz/formulae/borders`,
+  `brew-cask:nikitabobko/tap/aerospace`) may need an apply rather than
+  `--dry-run` on a machine without Ruby 3; mise installs Ruby when applying
+  packages. `pkg-config` was replaced by canonical `pkgconf`.
+- **Linux is untested in practice:** `mise.linux.toml` and the Linux/dev
+  branches of templates are translated from the old setup and only covered by
+  `check.sh`/smoke on macOS so far.
+- **Secrets are placeholders:** fill in `fnox.toml` before applying on a real
+  machine; BWS token/age setup is manual per machine and mise secrets/fnox needs
+  `experimental = true` (already set).

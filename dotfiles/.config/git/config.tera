@@ -1,0 +1,135 @@
+{#- Real email lives in Bitwarden Secrets Manager, never in the repo. -#}
+[user]
+	name = Luca Comellini
+	email = {{ secret(name="git_email") | trim | json_encode }}
+	signingkey = ~/.ssh/id_ed25519_github_signing.pub
+
+[init]
+	defaultBranch = main
+
+[core]
+	editor = nvim
+	pager = delta
+	fsmonitor = true
+
+[feature]
+	manyFiles = true
+
+[column]
+	ui = auto
+
+[branch]
+	sort = -committerdate
+
+[checkout]
+	defaultRemote = origin
+
+[status]
+	showUntrackedFiles = all
+
+[commit]
+	gpgsign = true
+	verbose = true
+
+[tag]
+	gpgSign = true
+	sort = version:refname
+
+[push]
+	gpgSign = if-asked
+	autoSetupRemote = true
+	useForceIfIncludes = true
+	followTags = true
+
+[pull]
+	rebase = true
+
+[fetch]
+	prune = true
+	pruneTags = true
+
+[rebase]
+	autoSquash = true
+	updateRefs = true
+	autoStash = true
+
+[merge]
+	conflictStyle = zdiff3
+	autoStash = true
+
+[rerere]
+	enabled = true
+	autoUpdate = true
+
+[diff]
+	algorithm = histogram
+	colorMoved = default
+	colorMovedWS = allow-indentation-change
+	mnemonicPrefix = true
+	interHunkContext = 10
+
+[interactive]
+	diffFilter = delta --color-only
+
+[gpg]
+	format = ssh
+
+[transfer]
+	fsckObjects = true
+
+{%- if os() == "macos" %}
+[url "git@github.com:"]
+	insteadOf = https://github.com/
+{%- endif %}
+
+{#- BSD xargs lacks -r; gxargs (findutils) is the GNU xargs on macOS. Git aliases run under sh, so the gnu-utils plugin hash never reaches them. -#}
+{%- set xargs = "xargs" -%}
+{%- if os() == "macos" %}{% set_global xargs = "gxargs" %}{% endif %}
+[alias]
+	update-all = "!f() { git fetch --all --prune --prune-tags || return 1; if command -v wt >/dev/null 2>&1 && command -v jq >/dev/null 2>&1; then if wt_out=$(wt list --branches --format=json 2>/dev/null) && branches=$(printf '%s' \"$wt_out\" | jq -r --arg cur \"$(git branch --show-current)\" '.items[] | select((.display.state==\"integrated\" or .display.state==\"empty\") and .branch != $cur and (.worktree.main|not) and (.worktree.current|not)) | .branch'); then printf '%s' \"$branches\" | {{ xargs }} -r wt remove --foreground || echo \"update-all: wt cleanup failed for some worktree (dirty?); continuing\"; else echo \"update-all: wt list/jq failed; skipping cleanup\"; fi; else git branch --omit-empty --format='%(if:equals=gone)%(upstream:track,nobracket)%(then)%(refname:short)%(end)' | while read -r b; do git worktree list --porcelain | grep -qxF \"branch refs/heads/$b\" || git branch -d \"$b\"; done; fi; if [ \"$(git rev-parse --is-inside-work-tree 2>/dev/null)\" = \"true\" ] && [ -n \"$(git branch --show-current)\" ] && git rev-parse --abbrev-ref '@{u}' >/dev/null 2>&1; then if git diff --quiet && git diff --cached --quiet; then git merge --ff-only '@{u}'; else echo \"update-all: uncommitted tracked changes; skipped fast-forward\"; fi; fi; }; f"
+	cis = commit --signoff
+	new = "!f() { git ls-files -z --others --exclude-standard | {{ xargs }} -0 -r -n1 git -c diff.mnemonicPrefix=false --no-pager diff --no-index -- /dev/null | \"$(git var GIT_PAGER)\"; }; f"
+
+[maintenance]
+	repo = ~/src/dotfiles
+
+[delta]
+	navigate = true
+	side-by-side = true
+	line-numbers = true
+	decorations = true
+	true-color = auto
+	hyperlinks = true
+	hyperlinks-file-link-format = "vscode-insiders://file/{path}:{line}"
+
+{#- gh lives in /opt/homebrew on macOS; Linux pulls public repos anonymously. -#}
+{%- if os() == "macos" %}
+[credential "https://github.com"]
+	helper =
+	helper = !/opt/homebrew/bin/gh auth git-credential
+
+[credential "https://gist.github.com"]
+	helper =
+	helper = !/opt/homebrew/bin/gh auth git-credential
+{%- endif %}
+
+[help]
+	autocorrect = prompt
+
+{%- if os() == "macos" %}
+[hook "hk-commit-msg"]
+	command = test \"${HK:-1}\" = \"0\" || hk run commit-msg --from-hook
+	event = commit-msg
+
+[hook "hk-pre-commit"]
+	command = test \"${HK:-1}\" = \"0\" || hk run pre-commit --from-hook --staged
+	event = pre-commit
+
+[hook "hk-pre-push"]
+	command = test \"${HK:-1}\" = \"0\" || hk run pre-push --from-hook
+	event = pre-push
+
+[hook "hk-prepare-commit-msg"]
+	command = test \"${HK:-1}\" = \"0\" || hk run prepare-commit-msg --from-hook
+	event = prepare-commit-msg
+{%- endif %}
