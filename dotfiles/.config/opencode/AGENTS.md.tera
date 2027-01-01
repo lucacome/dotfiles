@@ -11,17 +11,18 @@
 
 Most dotfiles in `$HOME` are deployed by `mise dot`. Editing the live copy gets
 overwritten (and lost) on the next `mise dot apply`, so edit the source in the
-dotfiles repo checkout: `mise dot edit <live-path>` opens the source (add
-`--apply` to re-render after saving), or edit `dotfiles/...` in the repo and run
-`mise dot apply`.
+dotfiles repo checkout (`~/src/dotfiles`): `mise -C ~/src/dotfiles dot edit
+<live-path>` opens the source (add `--apply` under `fnox exec --` to re-render
+after saving), or edit `dotfiles/...` in the repo and run `fnox exec -- mise -C
+~/src/dotfiles dot apply`.
 
 - This file is managed too: live `~/.config/opencode/AGENTS.md` ← source
   `dotfiles/.config/opencode/AGENTS.md.tera`. Edit the source (`.tera` files
   render with Tera; the `secret(name="...")` helper reads env vars mapped by
-  `[bootstrap.secrets]`, which fnox supplies under `fnox exec`), then `mise dot
-  apply ~/.config/opencode/AGENTS.md`.
-- Don't guess the source path. `mise dot edit <live-path>` resolves it, and
-  `mise.toml` / profile files declare every deployed path.
+  `[bootstrap.secrets]`, which fnox supplies under `fnox exec`), then `fnox exec
+  -- mise -C ~/src/dotfiles dot apply ~/.config/opencode/AGENTS.md`.
+- Don't guess the source path. `mise -C ~/src/dotfiles dot edit <live-path>`
+  resolves it, and `mise.toml` / profile files declare every deployed path.
 - Files under `dotfiles/` mirror `$HOME`: `dotfiles/.config/...` deploys to
   `~/.config/...`. Which files a machine gets lives in sidecar configs:
   `mise.macos.toml` / `mise.linux.toml` (auto-loaded by `auto_env`),
@@ -37,7 +38,8 @@ dev containers):
 - `~/.config/<name>` ← `dotfiles/.config/<name>/` for: `aerospace`, `atuin`,
   `borders`, `ghostty`, `git`, `karabiner`, `oh-my-posh`, `opencode`, `rex`,
   `stablebar`, `tinycast`, `tmux`. So e.g. editing `~/.config/rex/init.lua`
-  means editing `dotfiles/.config/rex/init.lua`, then `mise dot apply`.
+  means editing `dotfiles/.config/rex/init.lua`, then `fnox exec -- mise -C
+  ~/src/dotfiles dot apply`.
 - `~/.ssh/` ← `dotfiles/.ssh/`, `~/bin/` ← `dotfiles/bin/`,
   `~/raycast-commands/` ← `dotfiles/raycast-commands/`, and home-root dotfiles
   (`~/.zshrc`, `~/.zprofile`, `~/.zshenv`, `~/.aliases`, …) ←

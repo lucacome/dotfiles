@@ -25,6 +25,9 @@ zoxide = "latest"
 [bootstrap.hooks.post-tools]
 description = "Generate zsh completions for the Linux mise tools"
 run = '''
+# Wait for oh-my-zsh to be cloned by the repos step; creating custom/functions
+# early would leave a non-Git ~/.oh-my-zsh that blocks that clone.
+if [ ! -f "$HOME/.oh-my-zsh/oh-my-zsh.sh" ]; then exit 0; fi
 export PATH="$HOME/.local/share/mise/shims:$PATH"
 mkdir -p "$HOME/.oh-my-zsh/custom/functions"
 if command -v usage >/dev/null 2>&1; then

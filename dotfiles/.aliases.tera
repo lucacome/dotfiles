@@ -17,7 +17,7 @@ alias tar=gtar
 alias awk=gawk
 alias units=gunits
 {% else -%}
-alias update='apt-get update && apt-get dist-upgrade -y && apt-get --purge autoremove -y && apt-get autoclean -y && omz update'
+alias update='apt-get update && apt-get dist-upgrade -y && apt-get --purge autoremove -y && apt-get autoclean -y && mise up --bump --prune --global && omz update'
 alias cat=batcat
 alias fd=fdfind
 # eza as ls: the oh-my-zsh eza plugin owns ls/la/ll/lS/lT/ldot/lD/lsd.

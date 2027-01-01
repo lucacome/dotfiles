@@ -112,8 +112,13 @@ Live edits:
 - **Tools**: `bitwarden`, `bitwarden-secrets-manager` (`bws-v` prefix), `fnox`;
   Linux `atuin`, `eza`, `oh-my-posh`, `usage`, `zoxide`; personal Linux `age`,
   `neovim`; dev containers `node`, `opencode`, `rtk`, `worktrunk`.
+- **Global mise config** (`~/.config/mise/config.toml`): mirrors the
+  OS/profile tool selections and settings so installed tools stay active
+  outside the dotfiles checkout.
 - **Repos**: oh-my-zsh, zsh-completions, zsh-autosuggestions,
-  zsh-syntax-highlighting, tpm via `[bootstrap.repos]` (cloned if missing).
+  zsh-syntax-highlighting, tpm via `[bootstrap.repos]` (cloned if missing;
+  legacy non-Git dirs from the old archive setup are moved aside by the
+  `pre-repos` hook).
 - **macOS settings** (`mise.macos.toml`): declarative Dock/Finder/keyboard/global
   defaults, Spotlight hotkey via `[[bootstrap.settings.macos.defaults_entries]]`,
   and the `/etc/ssh/sshd_config.d` drop-in. `post-defaults` is an inline hook

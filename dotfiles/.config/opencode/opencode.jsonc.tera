@@ -128,6 +128,7 @@
     { "action": "read", "resource": "$HOME/.docker/config.json", "effect": "deny" },
     { "action": "read", "resource": "$HOME/.config/gcloud/*", "effect": "deny" },
     { "action": "read", "resource": "$HOME/.config/fnox/*", "effect": "deny" },
+    { "action": "read", "resource": "$HOME/.config/chezmoi/*", "effect": "deny" },
     { "action": "read", "resource": "$HOME/.config/bws/*", "effect": "deny" },
     { "action": "read", "resource": "$HOME/.config/opencode/auth.json", "effect": "deny" },
     { "action": "read", "resource": "$HOME/.config/opencode/service.json", "effect": "deny" },
@@ -143,6 +144,7 @@
     { "action": "read", "resource": ".docker/config.json", "effect": "deny" },
     { "action": "read", "resource": ".config/gcloud/*", "effect": "deny" },
     { "action": "read", "resource": ".config/fnox/*", "effect": "deny" },
+    { "action": "read", "resource": ".config/chezmoi/*", "effect": "deny" },
     { "action": "read", "resource": ".config/bws/*", "effect": "deny" },
     { "action": "read", "resource": ".config/opencode/auth.json", "effect": "deny" },
     { "action": "read", "resource": ".config/opencode/service.json", "effect": "deny" },
@@ -190,6 +192,12 @@
     { "action": "shell", "resource": "*id_ed25519*", "effect": "deny" },
     { "action": "shell", "resource": "*auth.json*", "effect": "deny" },
     { "action": "shell", "resource": "*service.json*", "effect": "deny" },
+    // Legacy chezmoi credential store: keep protected until the migration
+    // removes ~/.config/chezmoi/chezmoi.toml or revokes its token.
+    { "action": "shell", "resource": "*/.config/chezmoi*", "effect": "deny" },
+    { "action": "shell", "resource": "*chezmoi.toml*", "effect": "deny" },
+    { "action": "shell", "resource": "*chezmoi data*", "effect": "deny" },
+    { "action": "shell", "resource": "*execute-template*accessToken*", "effect": "deny" },
     { "action": "shell", "resource": "*fnox get*", "effect": "deny" },
     { "action": "shell", "resource": "*fnox export*", "effect": "deny" },
     { "action": "shell", "resource": "*fnox list*", "effect": "deny" },

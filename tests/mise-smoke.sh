@@ -138,7 +138,7 @@ for profile in base personal dev; do
     run_mise "$profile_env" bootstrap --only dotfiles --dry-run >/dev/null 2>&1 ||
         bad "bootstrap --only dotfiles --dry-run ($profile)"
 
-    for f in .zshrc .aliases .zshenv .config/git/config .config/atuin/config.toml .config/oh-my-posh/shell_theme.omp.json .config/tinycast/settings.json bin/rex-pane.sh; do
+    for f in .zshrc .aliases .zshenv .config/git/config .config/mise/config.toml .config/atuin/config.toml .config/oh-my-posh/shell_theme.omp.json .config/tinycast/settings.json bin/rex-pane.sh; do
         [ -f "$HOME_SB/$f" ] || bad "missing $f ($profile)"
     done
     assert_mode "$HOME_SB/.config/git/config" 600
